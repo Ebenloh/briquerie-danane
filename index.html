@@ -1,0 +1,2630 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Briqueterie de Danané — Caisse & Stock</title>
+    <meta name="theme-color" content="#2f3236" />
+    <meta
+      name="description"
+      content="Gestion de caisse et de stock de la Briqueterie de Danané"
+    />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        --or: #e8641b;
+        --or2: #b9490c;
+        --orl: #fdebdc;
+        --gr: #2f3236;
+        --gr2: #4a4f55;
+        --gr3: #878c92;
+        --bg: #f2efeb;
+        --ok: #1b9a47;
+        --okl: #e3f6ea;
+        --ko: #d62828;
+        --kol: #fde4e4;
+        --line: #e0dad2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Arial,
+          sans-serif;
+        background: var(--bg);
+        color: var(--gr);
+        font-size: 17px;
+        line-height: 1.4;
+      }
+      button {
+        font-family: inherit;
+      }
+      .top {
+        background: var(--gr);
+        color: #fff;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        border-bottom: 5px solid var(--or);
+      }
+      .logo {
+        width: 42px;
+        height: 42px;
+        flex: none;
+      }
+      .top h1 {
+        font-size: 18px;
+        margin: 0;
+        line-height: 1.15;
+      }
+      .top small {
+        color: #cfcfcf;
+        font-size: 13px;
+      }
+      .clock {
+        margin-left: auto;
+        text-align: right;
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .clock small {
+        display: block;
+        font-weight: 400;
+      }
+      main {
+        max-width: 1020px;
+        margin: 0 auto;
+        padding: 14px 14px 90px;
+      }
+      h2.t {
+        font-size: 19px;
+        margin: 22px 0 10px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      @media (min-width: 760px) {
+        .cards {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      .card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        border-top: 6px solid var(--or);
+        cursor: pointer;
+      }
+      .card .lbl {
+        font-size: 14px;
+        color: var(--gr2);
+        font-weight: 700;
+      }
+      .card .val {
+        font-size: 26px;
+        font-weight: 800;
+        margin: 4px 0;
+        word-break: break-word;
+      }
+      .card .sub {
+        font-size: 13px;
+        color: var(--gr3);
+      }
+      .card.grey {
+        border-top-color: var(--gr2);
+      }
+      .card.danger {
+        border-top-color: var(--ko);
+        background: var(--kol);
+      }
+      .card.danger .val {
+        color: var(--ko);
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 16px 0;
+      }
+      .act {
+        border: 0;
+        border-radius: 16px;
+        padding: 16px 8px;
+        font-size: 18px;
+        font-weight: 800;
+        color: #fff;
+        background: var(--gr2);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        min-height: 96px;
+        box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+      }
+      .act:active {
+        transform: translateY(2px);
+        box-shadow: none;
+      }
+      .act .ic {
+        font-size: 32px;
+        line-height: 1;
+      }
+      .act.main {
+        grid-column: 1/-1;
+        background: var(--or);
+        font-size: 24px;
+        min-height: 104px;
+      }
+      @media (min-width: 760px) {
+        .actions {
+          grid-template-columns: repeat(5, 1fr);
+        }
+        .act.main {
+          grid-column: auto;
+          font-size: 20px;
+        }
+      }
+      .sec {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      @media (min-width: 760px) {
+        .sec {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      .sbtn {
+        background: #fff;
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        padding: 13px 12px;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--gr);
+        cursor: pointer;
+        text-align: left;
+      }
+      .sbtn:active {
+        background: var(--orl);
+      }
+      .alert {
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        font-weight: 700;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .alert.red {
+        background: var(--ko);
+        color: #fff;
+        font-size: 21px;
+        animation: pulse 1.6s infinite;
+      }
+      .alert.warn {
+        background: #fff3cd;
+        color: #6b4b00;
+        border: 2px solid #f0c24b;
+      }
+      .alert.info {
+        background: var(--orl);
+        color: var(--or2);
+      }
+      .alert .btn {
+        margin-left: auto;
+        flex: none;
+      }
+      @keyframes pulse {
+        50% {
+          box-shadow: 0 0 0 7px rgba(214, 40, 40, 0.25);
+        }
+      }
+      .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 13px;
+        color: #fff;
+        white-space: nowrap;
+      }
+      .badge.ok {
+        background: var(--ok);
+      }
+      .badge.ko {
+        background: var(--ko);
+      }
+      .badge.gr {
+        background: var(--gr3);
+      }
+      .list {
+        background: #fff;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      }
+      .item {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+      }
+      .item:last-child {
+        border-bottom: 0;
+      }
+      .item .m {
+        font-size: 14px;
+        color: var(--gr3);
+      }
+      .item.click {
+        cursor: pointer;
+      }
+      .item.strike .main-t {
+        text-decoration: line-through;
+        color: var(--gr3);
+      }
+      .empty {
+        padding: 18px;
+        text-align: center;
+        color: var(--gr3);
+      }
+      .right {
+        text-align: right;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        z-index: 20;
+        overflow: auto;
+      }
+      .sheet-head {
+        position: sticky;
+        top: 0;
+        background: var(--gr);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-bottom: 5px solid var(--or);
+        z-index: 2;
+      }
+      .sheet-head h2 {
+        font-size: 19px;
+        margin: 0;
+      }
+      .back {
+        background: var(--or);
+        color: #fff;
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 16px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .sheet-body {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 14px 16px 100px;
+      }
+      .sheet-body.wide {
+        max-width: 1020px;
+      }
+      label {
+        display: block;
+        font-weight: 700;
+        margin: 14px 0 2px;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        font-size: 19px;
+        padding: 12px;
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+        margin-top: 4px;
+        color: var(--gr);
+        font-family: inherit;
+      }
+      input:focus,
+      select:focus {
+        border-color: var(--or);
+        outline: none;
+      }
+      input[readonly] {
+        background: #f4f2ef;
+      }
+      .hint {
+        font-size: 14px;
+        color: var(--gr3);
+        margin-top: 4px;
+      }
+      .btn {
+        border: 0;
+        border-radius: 12px;
+        padding: 13px 18px;
+        font-size: 17px;
+        font-weight: 800;
+        cursor: pointer;
+        background: var(--gr2);
+        color: #fff;
+      }
+      .btn.orange {
+        background: var(--or);
+      }
+      .btn.green {
+        background: var(--ok);
+      }
+      .btn.red {
+        background: var(--ko);
+      }
+      .btn.light {
+        background: #fff;
+        color: var(--gr);
+        border: 2px solid var(--line);
+      }
+      .btn.small {
+        padding: 8px 12px;
+        font-size: 15px;
+      }
+      .btn.big {
+        width: 100%;
+        padding: 18px;
+        font-size: 21px;
+        margin-top: 20px;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .row > * {
+        flex: 1;
+      }
+      .step {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 18px;
+        margin: 24px 0 4px;
+        color: var(--or2);
+      }
+      .step .n {
+        background: var(--or);
+        color: #fff;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+      }
+      .totbox {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--gr);
+        color: #fff;
+        padding: 14px 16px;
+        border-radius: 12px;
+        margin-top: 12px;
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .totbox b {
+        font-size: 25px;
+      }
+      .totbox.red {
+        background: var(--ko);
+      }
+      .totbox.green {
+        background: var(--ok);
+      }
+      .choices {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .choices.c4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      @media (min-width: 560px) {
+        .choices.c4 {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      .choices label {
+        margin: 0;
+      }
+      .choices input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .choices span {
+        display: block;
+        text-align: center;
+        padding: 14px 6px;
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        font-weight: 800;
+        font-size: 15px;
+        cursor: pointer;
+      }
+      .choices input:checked + span {
+        border-color: var(--or);
+        background: var(--orl);
+        color: var(--or2);
+      }
+      .chips {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 6px;
+      }
+      .chip {
+        border: 2px solid var(--line);
+        background: #fff;
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 15px;
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .tabs button {
+        flex: 1;
+        padding: 12px;
+        border-radius: 12px;
+        border: 2px solid var(--line);
+        background: #fff;
+        font-weight: 800;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      .tabs button.on {
+        background: var(--or);
+        border-color: var(--or);
+        color: #fff;
+      }
+      .err {
+        color: var(--ko);
+        font-weight: 700;
+      }
+      .okt {
+        color: var(--ok);
+        font-weight: 700;
+      }
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 20, 20, 0.55);
+        z-index: 40;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 20px 12px;
+        overflow: auto;
+      }
+      .modal-box {
+        background: #fff;
+        border-radius: 16px;
+        max-width: 480px;
+        width: 100%;
+        padding: 18px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      }
+      .modal-box h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .receipt {
+        border: 2px dashed var(--gr3);
+        padding: 14px;
+        border-radius: 8px;
+        font-size: 16px;
+        background: #fff;
+      }
+      .receipt .head {
+        text-align: center;
+        border-bottom: 2px solid var(--gr);
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+      }
+      .receipt .head b {
+        font-size: 19px;
+      }
+      .r {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 3px 0;
+      }
+      .r.tot {
+        border-top: 1px solid var(--line);
+        margin-top: 4px;
+        padding-top: 6px;
+        font-weight: 800;
+      }
+      .status {
+        text-align: center;
+        font-size: 22px;
+        font-weight: 900;
+        color: #fff;
+        border-radius: 10px;
+        padding: 10px;
+        margin-top: 10px;
+      }
+      .status.ok {
+        background: var(--ok);
+      }
+      .status.ko {
+        background: var(--ko);
+      }
+      .status.gr {
+        background: var(--gr3);
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        background: var(--ok);
+        color: #fff;
+        padding: 14px 22px;
+        border-radius: 12px;
+        font-weight: 800;
+        z-index: 60;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        max-width: 92vw;
+        text-align: center;
+      }
+      .box {
+        background: #fff;
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      }
+      .box h3 {
+        margin: 0 0 8px;
+        font-size: 17px;
+        color: var(--or2);
+      }
+      .formula {
+        background: var(--gr);
+        color: #fff;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .formula b {
+        color: #ffb27a;
+        font-size: 18px;
+      }
+      .client {
+        background: #fff;
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 10px;
+        border-left: 7px solid var(--ok);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      }
+      .client.debt {
+        border-left-color: var(--ko);
+      }
+      .client .nm {
+        font-size: 19px;
+        font-weight: 800;
+      }
+      .vline {
+        border-top: 1px solid var(--line);
+        padding: 10px 0;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .lock {
+        font-size: 13px;
+        color: var(--gr3);
+      }
+      table.rep {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+      }
+      table.rep td {
+        padding: 5px 2px;
+        border-bottom: 1px solid var(--line);
+      }
+      table.rep td:last-child {
+        text-align: right;
+        font-weight: 700;
+      }
+      input.bad,
+      select.bad {
+        border-color: var(--ko) !important;
+        background: var(--kol) !important;
+      }
+      #printArea {
+        display: none;
+      }
+      @page {
+        margin: 10mm;
+      }
+      @media print {
+        body > * {
+          display: none !important;
+        }
+        #printArea {
+          display: block !important;
+          font-size: 13px;
+          color: #000;
+        }
+        #printArea .receipt,
+        #printArea .box {
+          border: 1px solid #000;
+          box-shadow: none;
+        }
+        .status {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="12" fill="#e8641b" />
+        <g fill="#2f3236">
+          <rect x="8" y="14" width="22" height="10" rx="2" />
+          <rect x="34" y="14" width="22" height="10" rx="2" />
+          <rect x="8" y="28" width="10" height="10" rx="2" />
+          <rect x="21" y="28" width="22" height="10" rx="2" />
+          <rect x="46" y="28" width="10" height="10" rx="2" />
+          <rect x="8" y="42" width="22" height="10" rx="2" />
+          <rect x="34" y="42" width="22" height="10" rx="2" />
+        </g>
+      </svg>
+      <div>
+        <h1>Briqueterie de Danané</h1>
+        <small>Caisse &amp; Stock</small>
+      </div>
+      <div class="clock" id="clock"></div>
+    </header>
+    <main id="app"></main>
+
+    <div id="overlay" class="overlay hidden">
+      <div class="sheet-head">
+        <button class="back" onclick="closePanel()">← Retour</button>
+        <h2 id="pTitle"></h2>
+      </div>
+      <div id="pBody" class="sheet-body"></div>
+    </div>
+    <div id="modal" class="modal hidden">
+      <div class="modal-box" id="mBox"></div>
+    </div>
+    <div id="toast" class="toast hidden"></div>
+    <div id="printArea"></div>
+
+    <script>
+      "use strict";
+      /* =========================================================
+   Briqueterie de Danané — Caisse & Stock
+   Données : journal "en chaîne" dans le LocalStorage.
+   Chaque opération validée est ajoutée au journal et scellée
+   par une empreinte liée à la précédente : rien ne se modifie,
+   rien ne se supprime. Une vente ne peut être qu'ANNULÉE
+   (avec le mot de passe du patron), et l'annulation reste visible.
+   ========================================================= */
+      const KEY = "briqueterie_danane_v1";
+      const MODES = { especes: "Espèces", om: "Orange Money", wave: "Wave" };
+      const CATS = {
+        cimaf: { nom: "CIMAF", unite: "paquets", label: "Nombre de paquets" },
+        sable: {
+          nom: "Sable",
+          unite: "voyages",
+          label: "Nombre de voyages de camion",
+        },
+        gravier: {
+          nom: "Gravier",
+          unite: "voyages",
+          label: "Nombre de voyages de camion",
+        },
+        autre: { nom: "Autre", unite: "", label: "Quantité" },
+      };
+      let DB,
+        CHAIN_BAD = 0,
+        _S = null,
+        panelOpen = false;
+
+      /* ---------- Outils ---------- */
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const int = (n) => Math.round(n || 0).toLocaleString("fr-FR");
+      const fcfa = (n) => int(n) + " F";
+      const num = (n) =>
+        (Math.round((n || 0) * 10) / 10).toLocaleString("fr-FR");
+      const P = (v) => {
+        const x = parseFloat(
+          String(v ?? "")
+            .replace(/\s/g, "")
+            .replace(",", "."),
+        );
+        return isFinite(x) ? x : 0;
+      };
+      const normTel = (t) => String(t || "").replace(/\D/g, "");
+      function dayKey(d) {
+        d = d instanceof Date ? d : new Date(d);
+        return (
+          d.getFullYear() +
+          "-" +
+          String(d.getMonth() + 1).padStart(2, "0") +
+          "-" +
+          String(d.getDate()).padStart(2, "0")
+        );
+      }
+      const today = () => dayKey(new Date());
+      function shiftDay(k, n) {
+        const d = new Date(k + "T12:00:00");
+        d.setDate(d.getDate() + n);
+        return dayKey(d);
+      }
+      function fmtDay(k) {
+        return new Date(k + "T12:00:00").toLocaleDateString("fr-FR", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+      }
+      const fmtTime = (ts) =>
+        new Date(ts).toLocaleTimeString("fr-FR", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      const fmtDT = (ts) =>
+        new Date(ts).toLocaleDateString("fr-FR") + " à " + fmtTime(ts);
+      function waNum(t) {
+        let d = normTel(t);
+        if (!d) return "";
+        if (d.startsWith("00")) d = d.slice(2);
+        if (d.length <= 10 && !d.startsWith("225")) d = "225" + d;
+        return d;
+      }
+      function waLink(tel, txt) {
+        const n = waNum(tel);
+        return (
+          "https://wa.me/" + (n || "") + "?text=" + encodeURIComponent(txt)
+        );
+      }
+
+      /* ---------- Stockage & journal scellé ---------- */
+      let NOSTORE = false;
+      function probeStore() {
+        try {
+          localStorage.setItem("__t", "1");
+          localStorage.removeItem("__t");
+          NOSTORE = false;
+        } catch (e) {
+          NOSTORE = true;
+        }
+      }
+      function load() {
+        probeStore();
+        try {
+          DB = JSON.parse(localStorage.getItem(KEY));
+        } catch (e) {
+          DB = null;
+        }
+        if (!DB || !Array.isArray(DB.journal)) DB = { journal: [] };
+        CHAIN_BAD = verifyChain(DB.journal);
+      }
+      function save() {
+        if (NOSTORE)
+          return true; /* aperçu / navigation privée : on garde en mémoire seulement */
+        try {
+          localStorage.setItem(KEY, JSON.stringify(DB));
+          return true;
+        } catch (e) {
+          toast(
+            "ERREUR : mémoire pleine ! Faites une sauvegarde (Paramètres).",
+            true,
+          );
+          return false;
+        }
+      }
+      function fnv(s) {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h.toString(16).padStart(8, "0");
+      }
+      const h2 = (s) => fnv(s) + fnv("#" + s + "@danane");
+      const evHash = (prev, e) =>
+        h2(
+          prev +
+            "|" +
+            e.seq +
+            "|" +
+            e.ts +
+            "|" +
+            e.date +
+            "|" +
+            e.type +
+            "|" +
+            JSON.stringify(e.data),
+        );
+      const passHash = (pw) => h2("briqueterie-danane::" + pw);
+      function verifyChain(j) {
+        let prev = "DEBUT";
+        for (let i = 0; i < j.length; i++) {
+          const e = j[i];
+          if (e.seq !== i + 1 || e.hash !== evHash(prev, e)) return i + 1;
+          prev = e.hash;
+        }
+        return 0;
+      }
+      function addEvent(type, data) {
+        const j = DB.journal,
+          prev = j.length ? j[j.length - 1].hash : "DEBUT",
+          now = new Date();
+        const e = {
+          seq: j.length + 1,
+          ts: now.toISOString(),
+          date: dayKey(now),
+          type,
+          data,
+        };
+        e.hash = evHash(prev, e);
+        j.push(e);
+        if (!save()) {
+          j.pop();
+          throw new Error("save");
+        }
+        _S = null;
+        return e;
+      }
+
+      /* ---------- Calcul de l'état ---------- */
+      function S() {
+        if (_S) return _S;
+        const s = {
+          cfg: {
+            seuilBriques: 1000,
+            seuilCimaf: 20,
+            briquesParPaquet: 50,
+            briquesParMoule: 1,
+            passHash: "",
+            caissiere: "Érine",
+          },
+          init: null,
+          ventes: {},
+          annul: {},
+          clients: {},
+          fourn: {},
+          nbVentes: 0,
+          nbPaiements: 0,
+        };
+        const F = (n) =>
+          s.fourn[n] || (s.fourn[n] = { nom: n, achats: 0, paye: 0, ops: [] });
+        for (const e of DB.journal) {
+          const d = e.data;
+          switch (e.type) {
+            case "init":
+              s.init = { ...d, date: e.date };
+              for (const k in s.cfg) if (d[k] !== undefined) s.cfg[k] = d[k];
+              break;
+            case "config":
+              for (const k in s.cfg) if (d[k] !== undefined) s.cfg[k] = d[k];
+              break;
+            case "vente":
+              s.nbVentes++;
+              s.ventes[d.id] = { ...d, ts: e.ts, date: e.date, paiements: [] };
+              break;
+            case "paiement":
+              s.nbPaiements++;
+              if (s.ventes[d.venteId])
+                s.ventes[d.venteId].paiements.push({
+                  ...d,
+                  ts: e.ts,
+                  date: e.date,
+                });
+              break;
+            case "annulation":
+              s.annul[d.venteId] = { ...d, ts: e.ts, date: e.date };
+              break;
+            case "achat":
+              if (d.fournisseur) {
+                const f = F(d.fournisseur);
+                f.achats += d.montant;
+                f.paye += d.paye;
+                f.ops.push({ ...d, ts: e.ts, kind: "achat" });
+              }
+              break;
+            case "paiementFournisseur":
+              {
+                const f = F(d.fournisseur);
+                f.paye += d.montant;
+                f.ops.push({ ...d, ts: e.ts, kind: "paiement" });
+              }
+              break;
+          }
+        }
+        for (const v of Object.values(s.ventes)) {
+          v.annulee = !!s.annul[v.id];
+          v.totalPaye = v.paye + v.paiements.reduce((a, p) => a + p.montant, 0);
+          v.resteActuel = Math.max(0, v.total - v.totalPaye);
+          const key = normTel(v.tel) || "nom:" + v.client.toLowerCase().trim();
+          const c =
+            s.clients[key] ||
+            (s.clients[key] = {
+              key,
+              nom: v.client,
+              tel: v.tel,
+              lieu: "",
+              ventes: [],
+              total: 0,
+              paye: 0,
+              reste: 0,
+              qte: 0,
+            });
+          c.nom = v.client;
+          if (v.lieu) c.lieu = v.lieu;
+          c.ventes.push(v);
+          if (!v.annulee) {
+            c.total += v.total;
+            c.paye += v.totalPaye;
+            c.reste += v.resteActuel;
+            c.qte += v.qte;
+          }
+        }
+        _S = s;
+        return s;
+      }
+      /* Stock au début du jour "avant" (ou stock actuel si avant est vide) */
+      function stocks(avant) {
+        const s = S();
+        let b = s.init ? s.init.stockBriques : 0,
+          c = s.init ? s.init.stockCimaf : 0;
+        for (const e of DB.journal) {
+          if (avant && e.date >= avant) continue;
+          const d = e.data;
+          if (e.type === "production") {
+            b += d.briques;
+            c -= d.paquets;
+          } else if (e.type === "vente" && !s.annul[d.id]) b -= d.qte;
+          else if (e.type === "casse") b -= d.qte;
+          else if (e.type === "achat" && d.categorie === "cimaf") c += d.qte;
+        }
+        return { briques: b, cimaf: Math.round(c * 100) / 100 };
+      }
+      function dayStats(day) {
+        const s = S();
+        const r = {
+          day,
+          prod: 0,
+          moules: 0,
+          paquets: 0,
+          ventesQte: 0,
+          ventesTotal: 0,
+          ventes: [],
+          casse: 0,
+          casses: [],
+          cash: { especes: 0, om: 0, wave: 0 },
+          recouvre: 0,
+          achats: [],
+          achatsTotal: 0,
+          achatsCimaf: 0,
+          voyages: { sable: 0, gravier: 0 },
+          depenses: [],
+          depTotal: 0,
+          depCaisse: 0,
+          paiements: [],
+          annulations: [],
+          comptages: [],
+        };
+        for (const e of DB.journal) {
+          if (e.date !== day) continue;
+          const d = e.data;
+          switch (e.type) {
+            case "production":
+              r.prod += d.briques;
+              r.moules += d.moules || 0;
+              r.paquets += d.paquets;
+              break;
+            case "vente": {
+              const v = s.ventes[d.id];
+              if (v.annulee) break;
+              r.ventes.push(v);
+              r.ventesQte += d.qte;
+              r.ventesTotal += d.total;
+              if (d.paye > 0) r.cash[d.mode] += d.paye;
+              break;
+            }
+            case "paiement": {
+              const v = s.ventes[d.venteId];
+              if (!v || v.annulee) break;
+              r.cash[d.mode] += d.montant;
+              if (v.date !== day) r.recouvre += d.montant;
+              r.paiements.push({
+                ...d,
+                client: v.client,
+                recu: v.recu,
+                ts: e.ts,
+              });
+              break;
+            }
+            case "casse":
+              r.casse += d.qte;
+              r.casses.push({ ...d, ts: e.ts });
+              break;
+            case "achat":
+              r.achats.push({ ...d, ts: e.ts });
+              r.achatsTotal += d.montant;
+              if (d.categorie === "cimaf") r.achatsCimaf += d.qte;
+              if (r.voyages[d.categorie] !== undefined)
+                r.voyages[d.categorie] += d.qte;
+              break;
+            case "depense":
+              r.depenses.push({ ...d, ts: e.ts });
+              r.depTotal += d.montant;
+              if (d.source === "caisse") r.depCaisse += d.montant;
+              break;
+            case "annulation":
+              r.annulations.push({ ...d, ts: e.ts, v: s.ventes[d.venteId] });
+              break;
+            case "comptage":
+              r.comptages.push({ ...d, ts: e.ts });
+              break;
+          }
+        }
+        r.encaisse = r.cash.especes + r.cash.om + r.cash.wave;
+        r.hier = stocks(day);
+        r.fin = stocks(shiftDay(day, 1));
+        return r;
+      }
+
+      /* ---------- Interface : panneaux, fenêtres, messages ---------- */
+      function openPanel(title, html, wide) {
+        $("#pTitle").textContent = title;
+        $("#pBody").innerHTML = html;
+        $("#pBody").classList.toggle("wide", !!wide);
+        $("#overlay").classList.remove("hidden");
+        $("#overlay").scrollTop = 0;
+        document.body.style.overflow = "hidden";
+        if (!panelOpen) {
+          history.pushState({ panel: 1 }, "");
+          panelOpen = true;
+        }
+      }
+      function closePanel() {
+        if (panelOpen) history.back();
+        else hideOverlay();
+      }
+      function hideOverlay() {
+        $("#overlay").classList.add("hidden");
+        document.body.style.overflow = "";
+        renderHome();
+      }
+      window.addEventListener("popstate", () => {
+        if (panelOpen) {
+          panelOpen = false;
+          hideOverlay();
+        }
+      });
+      function showModal(html) {
+        $("#mBox").innerHTML = html;
+        $("#modal").classList.remove("hidden");
+        $("#modal").scrollTop = 0;
+      }
+      function hideModal() {
+        $("#modal").classList.add("hidden");
+        $("#mBox").innerHTML = "";
+      }
+      function toast(msg, bad) {
+        const t = $("#toast");
+        t.textContent = msg;
+        t.style.background = bad ? "var(--ko)" : "var(--ok)";
+        t.classList.remove("hidden");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => t.classList.add("hidden"), 2600);
+      }
+      function confirmBox(html, okLabel = "Valider", okClass = "orange") {
+        return new Promise((res) => {
+          showModal(
+            html +
+              `<div class="row" style="margin-top:16px"><button class="btn light" id="cNo">Corriger</button><button class="btn ${okClass}" id="cOk">${okLabel}</button></div>`,
+          );
+          $("#cNo").onclick = () => {
+            hideModal();
+            res(false);
+          };
+          $("#cOk").onclick = () => {
+            hideModal();
+            res(true);
+          };
+        });
+      }
+      function askPass(msg) {
+        return new Promise((res) => {
+          showModal(`<h3>🔒 Mot de passe du patron</h3><p>${esc(msg)}</p>
+      <input type="password" id="pw" autocomplete="off" placeholder="Mot de passe"><p id="pwErr" class="err"></p>
+      <div class="row"><button class="btn light" id="pwNo">Annuler</button><button class="btn orange" id="pwOk">Valider</button></div>`);
+          const go = () => {
+            if (passHash($("#pw").value) === S().cfg.passHash) {
+              hideModal();
+              res(true);
+            } else {
+              $("#pwErr").textContent = "Mot de passe incorrect.";
+              $("#pw").value = "";
+              $("#pw").focus();
+            }
+          };
+          $("#pwOk").onclick = go;
+          $("#pw").onkeydown = (e) => {
+            if (e.key === "Enter") go();
+          };
+          $("#pwNo").onclick = () => {
+            hideModal();
+            res(false);
+          };
+          setTimeout(() => $("#pw").focus(), 50);
+        });
+      }
+      function printHTML(html) {
+        /* Dans un aperçu isolé (cadre), le navigateur bloque l'impression sans rien dire */
+        let framed = false;
+        try {
+          framed = window.self !== window.top;
+        } catch (e) {
+          framed = true;
+        }
+        if (framed) {
+          const doc =
+            '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Briqueterie de Danané</title><style>body{font-family:Arial,sans-serif;max-width:640px;margin:20px auto;padding:0 12px;font-size:15px}.r{display:flex;justify-content:space-between;padding:3px 0}.r.tot{border-top:1px solid #999;margin-top:4px;font-weight:bold}.head{text-align:center;border-bottom:2px solid #000;margin-bottom:8px;padding-bottom:6px}.box,.receipt{border:1px solid #000;padding:10px;margin-bottom:10px}.status{text-align:center;font-weight:bold;border:2px solid #000;padding:8px;margin-top:8px}table{width:100%;border-collapse:collapse}td{padding:3px;border-bottom:1px solid #ccc}td:last-child{text-align:right}.badge{border:1px solid #000;padding:1px 6px;font-size:12px}</style></head><body>' +
+            html +
+            "<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>";
+          showModal(`<h3>🖨️ Impression impossible ici</h3>
+      <p>Cet <b>aperçu</b> bloque l'impression. Quand l'application est publiée (adresse GitHub Pages) ou ouverte dans son propre onglet, le bouton Imprimer marche.</p>
+      <p>En attendant : envoyez par WhatsApp, ou téléchargez le fichier puis ouvrez-le pour l'imprimer.</p>
+      <button class="btn orange" style="width:100%" id="dlPrint">⬇️ Télécharger pour imprimer</button>
+      <button class="btn light" style="width:100%;margin-top:10px" onclick="hideModal()">Fermer</button>`);
+          $("#dlPrint").onclick = () => {
+            download(
+              "a-imprimer-" + today() + ".html",
+              doc,
+              "text/html;charset=utf-8",
+            );
+            toast("Ouvrez le fichier téléchargé pour imprimer");
+          };
+          return;
+        }
+        $("#printArea").innerHTML = html;
+        window.print();
+      }
+      function download(name, content, type) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([content], { type }));
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(a.href);
+          a.remove();
+        }, 500);
+      }
+      function badgeVente(v) {
+        if (v.annulee) return '<span class="badge gr">ANNULÉE</span>';
+        return v.resteActuel > 0
+          ? `<span class="badge ko">CRÉDIT · reste ${fcfa(v.resteActuel)}</span>`
+          : '<span class="badge ok">PAYÉ</span>';
+      }
+
+      /* ---------- Horloge ---------- */
+      function tick() {
+        const n = new Date();
+        $("#clock").innerHTML =
+          n.toLocaleTimeString("fr-FR", {
+            hour: "2-digit",
+            minute: "2-digit",
+          }) +
+          "<small>" +
+          n.toLocaleDateString("fr-FR", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+          }) +
+          "</small>";
+      }
+
+      /* ---------- Première installation ---------- */
+      function renderSetup() {
+        $("#app").innerHTML = `
+  <div class="box" style="margin-top:10px"><h3>👋 Bienvenue ! Première installation</h3>
+  <p>Remplissez ces informations une seule fois. Le patron choisit son mot de passe : il servira pour annuler une vente et changer les réglages.</p>
+  <form onsubmit="return submitSetup(event)">
+    <label>Nom de la caissière<input name="caissiere" value="Érine" required></label>
+    <label>Briques en stock aujourd'hui *<input name="stockBriques" type="number" min="0" inputmode="numeric" required></label>
+    <label>Paquets de CIMAF en stock aujourd'hui *<input name="stockCimaf" type="number" min="0" step="any" inputmode="decimal" required></label>
+    <label>Alerte quand il reste moins de … briques<input name="seuilBriques" type="number" min="0" value="1000" required></label>
+    <label>Combien de briques avec 1 paquet de CIMAF ?<input name="briquesParPaquet" type="number" min="1" value="50" required></label>
+    <label>Combien de briques par moule ?<input name="briquesParMoule" type="number" min="1" value="1" required><div class="hint">Si une moulée donne plusieurs briques, mettez le nombre ici.</div></label>
+    <label>Mot de passe du patron * (4 caractères minimum)<input name="pw1" type="password" minlength="4" required></label>
+    <label>Répéter le mot de passe *<input name="pw2" type="password" minlength="4" required></label>
+    <p id="setupErr" class="err"></p>
+    <button class="btn big orange">Commencer</button>
+  </form></div>`;
+      }
+      function submitSetup(ev) {
+        ev.preventDefault();
+        const f = ev.target;
+        if (f.pw1.value !== f.pw2.value) {
+          $("#setupErr").textContent =
+            "Les deux mots de passe ne sont pas pareils.";
+          return false;
+        }
+        addEvent("init", {
+          caissiere: f.caissiere.value.trim() || "Érine",
+          stockBriques: Math.round(P(f.stockBriques.value)),
+          stockCimaf: P(f.stockCimaf.value),
+          seuilBriques: Math.round(P(f.seuilBriques.value)),
+          seuilCimaf: 20,
+          briquesParPaquet: P(f.briquesParPaquet.value) || 50,
+          briquesParMoule: P(f.briquesParMoule.value) || 1,
+          passHash: passHash(f.pw1.value),
+        });
+        toast("Application prête ✔");
+        renderHome();
+        return false;
+      }
+
+      /* ---------- Tableau de bord ---------- */
+      function renderHome() {
+        const s = S();
+        if (!s.init) {
+          renderSetup();
+          return;
+        }
+        const st = stocks(),
+          r = dayStats(today());
+        const debiteurs = Object.values(s.clients).filter((c) => c.reste > 0);
+        const credits = debiteurs.reduce((a, c) => a + c.reste, 0);
+        const lowCimaf = st.cimaf <= s.cfg.seuilCimaf,
+          lowBriq = st.briques <= s.cfg.seuilBriques;
+        const h = new Date(),
+          mins = h.getHours() * 60 + h.getMinutes();
+        let al = "";
+        if (NOSTORE)
+          al += `<div class="alert warn">⚠️ Mode aperçu : les données ne sont PAS gardées si vous fermez la page. Pour un vrai usage, ouvrez l'application depuis son adresse GitHub Pages.</div>`;
+        if (CHAIN_BAD)
+          al += `<div class="alert red">⛔ ATTENTION : les données ont été modifiées en dehors de l'application (opération n°${CHAIN_BAD}). Prévenir le patron.</div>`;
+        if (lowCimaf)
+          al += `<div class="alert red">🚨 CIMAF presque fini - Commander (reste ${num(st.cimaf)} paquets)</div>`;
+        if (lowBriq)
+          al += `<div class="alert warn">⚠️ Stock de briques bas : ${int(st.briques)} briques. Prévenir le patron.</div>`;
+        if (mins < 12 * 60 && !r.comptages.some((c) => c.objet === "briques"))
+          al += `<div class="alert info">☀️ Bonjour ! Pensez au comptage du stock de briques ce matin. <button class="btn small orange" onclick="openComptage('briques')">Compter</button></div>`;
+        if (
+          mins >= 17 * 60 + 45 &&
+          !r.comptages.some((c) => c.objet === "cimaf")
+        )
+          al += `<div class="alert info">🌙 Ce soir : comptez les paquets de CIMAF restants. <button class="btn small orange" onclick="openComptage('cimaf')">Compter</button></div>`;
+        if (mins >= 18 * 60 + 30)
+          al += `<div class="alert info">📋 Fin de journée (18h42) : envoyez le rapport au patron. <button class="btn small orange" onclick="openRapport()">Rapport</button></div>`;
+        const last = DB.lastBackup
+          ? (Date.now() - new Date(DB.lastBackup)) / 864e5
+          : 999;
+        if (last > 7 && DB.journal.length > 20)
+          al += `<div class="alert warn">💾 Faites une sauvegarde (Paramètres → Sauvegarder). Dernière : ${DB.lastBackup ? fmtDT(DB.lastBackup) : "jamais"}.</div>`;
+
+        const ventesList = r.ventes
+          .slice()
+          .reverse()
+          .map(
+            (v) => `
+    <div class="item click" onclick="showReceipt('${v.id}')"><div><b class="main-t">${esc(v.client)}</b> · ${int(v.qte)} briques<div class="m">${fmtTime(v.ts)} · ${esc(v.recu)} · ${fcfa(v.total)}</div></div><div class="right">${badgeVente(v)}</div></div>`,
+          )
+          .join("");
+
+        $("#app").innerHTML =
+          al +
+          `
+  <div class="cards">
+    <div class="card" onclick="openRapport()"><div class="lbl">💰 Caisse du jour</div><div class="val">${fcfa(r.encaisse)}</div><div class="sub">Esp. ${int(r.cash.especes)} · OM ${int(r.cash.om)} · Wave ${int(r.cash.wave)}</div></div>
+    <div class="card ${lowBriq ? "danger" : "grey"}" onclick="openComptage('briques')"><div class="lbl">🧱 Briques en stock</div><div class="val">${int(st.briques)}</div><div class="sub">Vendu aujourd'hui : ${int(r.ventesQte)}</div></div>
+    <div class="card ${lowCimaf ? "danger" : "grey"}" onclick="openComptage('cimaf')"><div class="lbl">🏗️ Paquets CIMAF</div><div class="val">${num(st.cimaf)}</div><div class="sub">${lowCimaf ? "COMMANDER !" : "Alerte à " + s.cfg.seuilCimaf + " paquets"}</div></div>
+    <div class="card ${credits > 0 ? "danger" : ""}" onclick="openClients(true)"><div class="lbl">📒 Crédits à récupérer</div><div class="val">${fcfa(credits)}</div><div class="sub">${debiteurs.length} client(s) doivent</div></div>
+  </div>
+  <div class="actions">
+    <button class="act main" onclick="openVente()"><span class="ic">🧾</span>Nouvelle Vente</button>
+    <button class="act" onclick="openProduction()"><span class="ic">➕</span>Ajouter Production</button>
+    <button class="act" onclick="openCasse()"><span class="ic">💥</span>Briques Cassées</button>
+    <button class="act" onclick="openAchat()"><span class="ic">🛒</span>Ajouter Achat CIMAF</button>
+    <button class="act" onclick="openRapport()"><span class="ic">📋</span>Rapport du Jour</button>
+  </div>
+  <div class="sec">
+    <button class="sbtn" onclick="openClients()">🔍 Chercher un client</button>
+    <button class="sbtn" onclick="openClients(true)">💵 Encaisser un crédit</button>
+    <button class="sbtn" onclick="openDepense()">🧾 Dépense du jour</button>
+    <button class="sbtn" onclick="openComptage()">🔢 Comptage du stock</button>
+    <button class="sbtn" onclick="openFournisseurs()">🏭 Fournisseurs</button>
+    <button class="sbtn" onclick="openHistorique()">📜 Historique</button>
+    <button class="sbtn" onclick="openParams()">⚙️ Paramètres</button>
+    <button class="sbtn" onclick="openAide()">❓ Aide</button>
+  </div>
+  <h2 class="t">Ventes d'aujourd'hui (${r.ventes.length})</h2>
+  <div class="list">${ventesList || '<div class="empty">Aucune vente pour le moment.</div>'}</div>
+  <p class="hint" style="text-align:center;margin-top:20px">Horaires : 09h04 – 18h42 · Caissière : ${esc(s.cfg.caissiere)}</p>`;
+      }
+
+      /* ---------- Nouvelle vente ---------- */
+      function recentPrices() {
+        const out = [];
+        const vs = Object.values(S().ventes)
+          .filter((v) => !v.annulee)
+          .sort((a, b) => b.ts.localeCompare(a.ts));
+        for (const v of vs) {
+          if (!out.includes(v.pu)) out.push(v.pu);
+          if (out.length >= 4) break;
+        }
+        return out;
+      }
+      function openVente(pref) {
+        const s = S(),
+          st = stocks(),
+          prices = recentPrices();
+        const cl = Object.values(s.clients);
+        openPanel(
+          "🧾 Nouvelle vente",
+          `
+  <form id="fV" onsubmit="return submitVente(event)" autocomplete="off">
+    <div class="step"><span class="n">1</span>Le client</div>
+    <label>Numéro de téléphone<input name="tel" type="tel" inputmode="tel" list="dlTel" oninput="venteTel()" placeholder="07 00 00 00 00"></label>
+    <datalist id="dlTel">${cl
+      .filter((c) => c.tel)
+      .map((c) => `<option value="${esc(c.tel)}">${esc(c.nom)}</option>`)
+      .join("")}</datalist>
+    <label>Nom du client *<input name="client" required list="dlNom" oninput="venteNom()"></label>
+    <datalist id="dlNom">${cl.map((c) => `<option value="${esc(c.nom)}">`).join("")}</datalist>
+    <div id="cliInfo"></div>
+    <label>Lieu de livraison<input name="lieu" placeholder="Quartier, village…"></label>
+
+    <div class="step"><span class="n">2</span>Les briques (Brique 700)</div>
+    <label>Nombre de briques *<input name="qte" type="number" min="1" step="1" inputmode="numeric" required oninput="calcVente()"></label>
+    <div class="hint">En stock : <b>${int(st.briques)}</b> briques</div>
+    <label>Prix d'une brique pour ce client (F) *<input name="pu" type="number" min="0" inputmode="numeric" required value="${prices[0] ?? ""}" oninput="calcVente()"></label>
+    ${prices.length ? `<div class="chips">${prices.map((p) => `<button type="button" class="chip" onclick="setPu(${p})">${int(p)} F</button>`).join("")}</div>` : ""}
+    <label>Réduction (F)<input name="remise" type="number" min="0" inputmode="numeric" value="0" oninput="calcVente()"></label>
+    <div class="totbox">Montant total <b id="vTotal">0 F</b></div>
+
+    <div class="step"><span class="n">3</span>Le paiement</div>
+    <label>Montant payé maintenant (F)<input name="paye" type="number" min="0" inputmode="numeric" placeholder="0" oninput="calcVente()"></label>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn light small" onclick="toutPaye()">✔ Il paie tout</button><button type="button" class="btn light small" onclick="rienPaye()">Il ne paie rien maintenant</button></div>
+    <div class="totbox" id="vResteBox">Reste à payer <b id="vReste">0 F</b></div>
+    <p id="vErr" class="err"></p>
+    <label>Mode de paiement</label>
+    <div class="choices">${Object.entries(MODES)
+      .map(
+        ([k, n], i) =>
+          `<label><input type="radio" name="mode" value="${k}" ${i === 0 ? "checked" : ""}><span>${n}</span></label>`,
+      )
+      .join("")}</div>
+    <button class="btn big orange">Vérifier et valider ➜</button>
+  </form>`,
+        );
+        if (pref) {
+          const f = $("#fV");
+          f.tel.value = pref.tel || "";
+          f.client.value = pref.nom || "";
+          f.lieu.value = pref.lieu || "";
+          venteTel();
+        }
+        calcVente();
+      }
+      function findClientByTel(t) {
+        t = normTel(t);
+        return t.length >= 8 ? S().clients[t] : null;
+      }
+      function showCliInfo(c) {
+        const el = $("#cliInfo");
+        if (!el) return;
+        if (!c) {
+          el.innerHTML = "";
+          return;
+        }
+        el.innerHTML =
+          c.reste > 0
+            ? `<div class="alert warn" style="margin-top:10px">⚠️ ${esc(c.nom)} doit déjà <b>${fcfa(c.reste)}</b> (anciens achats).</div>`
+            : `<div class="hint okt" style="margin-top:6px">✔ Client connu (${c.ventes.length} achat(s)), rien à payer.</div>`;
+      }
+      function venteTel() {
+        const f = $("#fV"),
+          c = findClientByTel(f.tel.value);
+        if (c) {
+          if (!f.client.value) f.client.value = c.nom;
+          if (!f.lieu.value) f.lieu.value = c.lieu || "";
+        }
+        showCliInfo(c);
+      }
+      function venteNom() {
+        const f = $("#fV");
+        if (normTel(f.tel.value)) return;
+        const n = f.client.value.trim().toLowerCase();
+        const c = Object.values(S().clients).find(
+          (x) => x.nom.toLowerCase() === n,
+        );
+        if (c) {
+          f.tel.value = c.tel || "";
+          if (!f.lieu.value) f.lieu.value = c.lieu || "";
+        }
+        showCliInfo(c || null);
+      }
+      function setPu(p) {
+        $("#fV").pu.value = p;
+        calcVente();
+      }
+      function venteVals() {
+        const f = $("#fV");
+        const qte = Math.round(P(f.qte.value)),
+          pu = P(f.pu.value),
+          remise = P(f.remise.value);
+        const total = Math.max(0, qte * pu - remise),
+          paye = P(f.paye.value);
+        return {
+          qte,
+          pu,
+          remise,
+          total,
+          paye,
+          reste: Math.max(0, total - paye),
+        };
+      }
+      function toutPaye() {
+        const v = venteVals();
+        $("#fV").paye.value = v.total;
+        calcVente();
+      }
+      function rienPaye() {
+        $("#fV").paye.value = 0;
+        calcVente();
+      }
+      function calcVente() {
+        const v = venteVals();
+        $("#vTotal").textContent = fcfa(v.total);
+        $("#vReste").textContent = fcfa(v.reste);
+        const box = $("#vResteBox");
+        box.classList.toggle("red", v.total > 0 && v.reste > 0);
+        box.classList.toggle(
+          "green",
+          v.total > 0 && v.reste === 0 && v.paye > 0,
+        );
+        let err = "";
+        if (v.remise > v.qte * v.pu && v.qte > 0)
+          err = "La réduction est plus grande que le prix.";
+        else if (v.paye > v.total)
+          err =
+            "Le montant payé est plus grand que le total (rendre la monnaie : " +
+            fcfa(v.paye - v.total) +
+            ").";
+        $("#vErr").textContent = err;
+      }
+      async function submitVente(ev) {
+        ev.preventDefault();
+        const f = $("#fV"),
+          v = venteVals();
+        const client = f.client.value.trim(),
+          tel = f.tel.value.trim(),
+          lieu = f.lieu.value.trim(),
+          mode = (f.querySelector("input[name=mode]:checked") || {}).value;
+        if (!client) return (toast("Écrivez le nom du client", true), false);
+        if (v.qte <= 0) return (toast("Nombre de briques ?", true), false);
+        if (v.pu <= 0) return (toast("Prix de la brique ?", true), false);
+        if (v.remise > v.qte * v.pu)
+          return (toast("Réduction trop grande", true), false);
+        if (v.paye > v.total)
+          return (
+            toast("Payé plus que le total : notez seulement le prix", true),
+            false
+          );
+        if (v.paye > 0 && !mode)
+          return (toast("Choisissez le mode de paiement", true), false);
+        const st = stocks().briques;
+        const warnStock =
+          v.qte > st
+            ? `<div class="alert warn">⚠️ Il n'y a que ${int(st)} briques en stock.</div>`
+            : "";
+        const ok = await confirmBox(
+          `<h3>Vérifiez avant de valider</h3>${warnStock}
+    <div class="r"><span>Client</span><b>${esc(client)}</b></div><div class="r"><span>Téléphone</span><b>${esc(tel || "—")}</b></div>
+    <div class="r"><span>Livraison</span><b>${esc(lieu || "—")}</b></div><div class="r"><span>Briques</span><b>${int(v.qte)} × ${fcfa(v.pu)}</b></div>
+    ${v.remise ? `<div class="r"><span>Réduction</span><b>− ${fcfa(v.remise)}</b></div>` : ""}
+    <div class="r tot"><span>TOTAL</span><b>${fcfa(v.total)}</b></div><div class="r"><span>Payé (${v.paye > 0 ? MODES[mode] : "—"})</span><b>${fcfa(v.paye)}</b></div>
+    <div class="status ${v.reste > 0 ? "ko" : "ok"}">${v.reste > 0 ? "CRÉDIT · RESTE " + fcfa(v.reste) : "PAYÉ"}</div>
+    <p class="hint">🔒 Après validation, la vente ne pourra plus être modifiée.</p>`,
+          "Valider la vente",
+          "green",
+        );
+        if (!ok) return false;
+        const id =
+          "V" +
+          Date.now().toString(36) +
+          Math.random().toString(36).slice(2, 5);
+        const recu = "R-" + String(S().nbVentes + 1).padStart(5, "0");
+        addEvent("vente", {
+          id,
+          recu,
+          client,
+          tel,
+          lieu,
+          produit: "Brique 700",
+          qte: v.qte,
+          pu: v.pu,
+          remise: v.remise,
+          total: v.total,
+          paye: v.paye,
+          reste: v.reste,
+          mode: v.paye > 0 ? mode : null,
+        });
+        closePanel();
+        showReceipt(id);
+        toast("Vente enregistrée ✔");
+        return false;
+      }
+
+      /* ---------- Reçu ---------- */
+      function receiptHTML(v) {
+        const s = S();
+        const pays = v.paiements
+          .map(
+            (p) =>
+              `<div class="r"><span>${new Date(p.ts).toLocaleDateString("fr-FR")} · ${MODES[p.mode]}</span><b>+ ${fcfa(p.montant)}</b></div>`,
+          )
+          .join("");
+        const st = v.annulee
+          ? '<div class="status gr">VENTE ANNULÉE</div>'
+          : v.resteActuel > 0
+            ? `<div class="status ko">CRÉDIT · RESTE À PAYER ${fcfa(v.resteActuel)}</div>`
+            : '<div class="status ok">PAYÉ</div>';
+        return `<div class="receipt">
+    <div class="head"><b>🧱 BRIQUETERIE DE DANANÉ</b><br>Reçu n° ${esc(v.recu)}<br><small>${fmtDT(v.ts)}</small></div>
+    <div class="r"><span>Client</span><b>${esc(v.client)}</b></div>
+    <div class="r"><span>Téléphone</span><b>${esc(v.tel || "—")}</b></div>
+    ${v.lieu ? `<div class="r"><span>Livraison</span><b>${esc(v.lieu)}</b></div>` : ""}
+    <div class="r"><span>${esc(v.produit || "Brique 700")}</span><b>${int(v.qte)} briques</b></div>
+    <div class="r"><span>Prix unitaire</span><b>${fcfa(v.pu)}</b></div>
+    ${v.remise ? `<div class="r"><span>Réduction</span><b>− ${fcfa(v.remise)}</b></div>` : ""}
+    <div class="r tot"><span>TOTAL À PAYER</span><b>${fcfa(v.total)}</b></div>
+    <div class="r"><span>Payé à l'achat${v.mode ? " (" + MODES[v.mode] + ")" : ""}</span><b>${fcfa(v.paye)}</b></div>
+    ${pays}
+    <div class="r tot"><span>Total payé</span><b>${fcfa(v.totalPaye)}</b></div>
+    <div class="r"><span>Reste à payer</span><b>${fcfa(v.annulee ? 0 : v.resteActuel)}</b></div>
+    ${st}
+    <p style="text-align:center;font-size:13px;margin:10px 0 0">Caissière : ${esc(s.cfg.caissiere)} · Merci pour votre confiance</p>
+  </div>`;
+      }
+      function receiptText(v) {
+        let t = `🧱 *BRIQUETERIE DE DANANÉ*\nReçu n° ${v.recu} — ${fmtDT(v.ts)}\n\nClient : ${v.client}\nTél : ${v.tel || "—"}\n`;
+        if (v.lieu) t += `Livraison : ${v.lieu}\n`;
+        t += `Briques : ${int(v.qte)} × ${fcfa(v.pu)}\n`;
+        if (v.remise) t += `Réduction : − ${fcfa(v.remise)}\n`;
+        t += `*TOTAL : ${fcfa(v.total)}*\nPayé : ${fcfa(v.totalPaye)}\nReste à payer : ${fcfa(v.annulee ? 0 : v.resteActuel)}\n`;
+        for (const p of v.paiements)
+          t += `  • ${new Date(p.ts).toLocaleDateString("fr-FR")} : + ${fcfa(p.montant)} (${MODES[p.mode]})\n`;
+        t +=
+          "\n" +
+          (v.annulee
+            ? "⚪ VENTE ANNULÉE"
+            : v.resteActuel > 0
+              ? "🔴 CRÉDIT — RESTE " + fcfa(v.resteActuel)
+              : "🟢 PAYÉ");
+        return t;
+      }
+      function showReceipt(id) {
+        const v = S().ventes[id];
+        if (!v) return;
+        showModal(
+          receiptHTML(v) +
+            `
+    <div class="row" style="margin-top:14px">
+      <a class="btn green" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${waLink(v.tel, receiptText(v))}">📲 WhatsApp</a>
+      <button class="btn light" onclick="printHTML(receiptHTML(S().ventes['${id}']))">🖨️ Imprimer</button>
+    </div>
+    ${!v.annulee && v.resteActuel > 0 ? `<button class="btn orange" style="width:100%;margin-top:10px" onclick="openPaiement('${id}')">💵 Encaisser le reste</button>` : ""}
+    <button class="btn" style="width:100%;margin-top:10px" onclick="hideModal()">Fermer</button>`,
+        );
+      }
+
+      /* ---------- Paiement d'un crédit ---------- */
+      function openPaiement(id) {
+        const v = S().ventes[id];
+        if (!v || v.annulee || v.resteActuel <= 0) return;
+        showModal(`<h3>💵 Encaisser un crédit</h3>
+    <div class="r"><span>Client</span><b>${esc(v.client)}</b></div><div class="r"><span>Reçu</span><b>${esc(v.recu)} (${new Date(v.ts).toLocaleDateString("fr-FR")})</b></div>
+    <div class="totbox red">Il doit encore <b>${fcfa(v.resteActuel)}</b></div>
+    <label>Montant qu'il donne (F)<input id="pm" type="number" min="1" max="${v.resteActuel}" inputmode="numeric"></label>
+    <button type="button" class="btn light small" style="margin-top:8px" onclick="$('#pm').value=${v.resteActuel}">Il paie tout le reste</button>
+    <label>Mode de paiement</label>
+    <div class="choices">${Object.entries(MODES)
+      .map(
+        ([k, n], i) =>
+          `<label><input type="radio" name="pmode" value="${k}" ${i === 0 ? "checked" : ""}><span>${n}</span></label>`,
+      )
+      .join("")}</div>
+    <p id="pmErr" class="err"></p>
+    <div class="row" style="margin-top:12px"><button class="btn light" onclick="hideModal()">Annuler</button><button class="btn green" onclick="submitPaiement('${id}')">Valider</button></div>`);
+        setTimeout(() => $("#pm").focus(), 50);
+      }
+      function submitPaiement(id) {
+        const v = S().ventes[id],
+          m = Math.round(P($("#pm").value)),
+          mode = (document.querySelector("input[name=pmode]:checked") || {})
+            .value;
+        if (m <= 0) {
+          $("#pmErr").textContent = "Écrivez le montant.";
+          return;
+        }
+        if (m > v.resteActuel) {
+          $("#pmErr").textContent =
+            "Trop ! Il doit seulement " + fcfa(v.resteActuel) + ".";
+          return;
+        }
+        addEvent("paiement", {
+          venteId: id,
+          recu: "P-" + String(S().nbPaiements + 1).padStart(5, "0"),
+          montant: m,
+          mode,
+        });
+        toast("Paiement enregistré ✔");
+        showReceipt(id);
+        if (panelOpen && $("#cliSearch")) renderClientList();
+      }
+
+      /* ---------- Clients & crédits ---------- */
+      let clientDebtOnly = false;
+      function openClients(debtOnly) {
+        clientDebtOnly = !!debtOnly;
+        openPanel(
+          debtOnly ? "💵 Crédits à récupérer" : "🔍 Clients",
+          `
+    <input id="cliSearch" type="search" placeholder="Tapez le nom ou le numéro…" oninput="renderClientList()" autocomplete="off">
+    <div class="tabs" style="margin-top:10px"><button id="tAll" onclick="clientDebtOnly=false;renderClientList()">Tous les clients</button><button id="tDebt" onclick="clientDebtOnly=true;renderClientList()">Ceux qui doivent</button></div>
+    <div id="cliRes"></div>`,
+        );
+        renderClientList();
+        setTimeout(() => $("#cliSearch") && $("#cliSearch").focus(), 80);
+      }
+      function renderClientList() {
+        const q = ($("#cliSearch").value || "").trim().toLowerCase(),
+          qd = normTel(q);
+        $("#tAll").classList.toggle("on", !clientDebtOnly);
+        $("#tDebt").classList.toggle("on", clientDebtOnly);
+        let cl = Object.values(S().clients);
+        if (clientDebtOnly) cl = cl.filter((c) => c.reste > 0);
+        if (q)
+          cl = cl.filter(
+            (c) =>
+              c.nom.toLowerCase().includes(q) ||
+              (qd && normTel(c.tel).includes(qd)),
+          );
+        cl.sort((a, b) => b.reste - a.reste || a.nom.localeCompare(b.nom));
+        const tot = cl.reduce((a, c) => a + c.reste, 0);
+        $("#cliRes").innerHTML =
+          (clientDebtOnly && cl.length
+            ? `<div class="totbox red" style="margin-bottom:10px">Total à récupérer <b>${fcfa(tot)}</b></div>`
+            : "") +
+          (cl
+            .slice(0, 80)
+            .map((c) => {
+              const vs = c.ventes
+                .slice()
+                .sort((a, b) => b.ts.localeCompare(a.ts));
+              return `<div class="client ${c.reste > 0 ? "debt" : ""}">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap">
+        <div><div class="nm">${esc(c.nom)}</div><div class="hint">📞 ${esc(c.tel || "—")}${c.lieu ? " · 📍 " + esc(c.lieu) : ""}</div></div>
+        ${c.reste > 0 ? `<span class="badge ko" style="font-size:15px">DOIT ${fcfa(c.reste)}</span>` : '<span class="badge ok" style="font-size:15px">PAYÉ — RIEN À PAYER</span>'}
+      </div>
+      <div class="hint" style="margin:6px 0">Acheté : ${int(c.qte)} briques · Total ${fcfa(c.total)} · Payé ${fcfa(c.paye)}</div>
+      ${vs
+        .map(
+          (
+            v,
+          ) => `<div class="vline"><div><b>${new Date(v.ts).toLocaleDateString("fr-FR")}</b> · ${esc(v.recu)} · ${int(v.qte)} briques · ${fcfa(v.total)}<br>${badgeVente(v)}</div>
+        <div class="row" style="flex:none"><button class="btn small light" onclick="showReceipt('${v.id}')">Reçu</button>${!v.annulee && v.resteActuel > 0 ? `<button class="btn small orange" onclick="openPaiement('${v.id}')">Encaisser</button>` : ""}</div></div>`,
+        )
+        .join("")}
+      <button class="btn small" style="margin-top:8px" onclick='openVente(${JSON.stringify({ tel: c.tel, nom: c.nom, lieu: c.lieu }).replace(/'/g, "&#39;")})'>🧾 Nouvelle vente pour ce client</button>
+    </div>`;
+            })
+            .join("") || '<div class="empty">Aucun client trouvé.</div>');
+      }
+
+      /* ---------- Production ---------- */
+      function openProduction() {
+        const c = S().cfg;
+        openPanel(
+          "➕ Ajouter production",
+          `
+  <form id="fP" onsubmit="return submitProduction(event)">
+    <label>Nombre de moules faits<input name="moules" type="number" min="0" inputmode="numeric" oninput="calcProd(true)" autofocus></label>
+    <label>Briques par moule<input name="bpm" type="number" min="1" value="${c.briquesParMoule}" oninput="calcProd(true)"></label>
+    <label>Nombre de briques produites *<input name="briques" type="number" min="1" inputmode="numeric" required oninput="calcProd(false)"><div class="hint">Calculé tout seul. Vous pouvez aussi écrire directement le nombre de briques.</div></label>
+    <div class="totbox">CIMAF utilisé <b id="pCim">0 paquet</b></div>
+    <p class="hint">1 paquet de CIMAF = ${c.briquesParPaquet} briques en moyenne.</p>
+    <label>Remarque (facultatif)<input name="note" placeholder="Ex : équipe du matin"></label>
+    <button class="btn big orange">Enregistrer la production</button>
+  </form>`,
+        );
+      }
+      function calcProd(fromMoules) {
+        const f = $("#fP"),
+          c = S().cfg;
+        if (fromMoules) {
+          const m = P(f.moules.value),
+            b = P(f.bpm.value) || 1;
+          f.briques.value = m ? Math.round(m * b) : "";
+        }
+        $("#pCim").textContent =
+          num(P(f.briques.value) / c.briquesParPaquet) + " paquet(s)";
+      }
+      async function submitProduction(ev) {
+        ev.preventDefault();
+        const f = $("#fP"),
+          c = S().cfg;
+        const briques = Math.round(P(f.briques.value));
+        if (briques <= 0) return (toast("Nombre de briques ?", true), false);
+        const paquets = Math.round((briques / c.briquesParPaquet) * 100) / 100;
+        if (
+          !(await confirmBox(
+            `<h3>Confirmer la production</h3><div class="r"><span>Moules</span><b>${int(P(f.moules.value)) || "—"}</b></div><div class="r tot"><span>Briques produites</span><b>+ ${int(briques)}</b></div><div class="r"><span>CIMAF utilisé</span><b>− ${num(paquets)} paquets</b></div>`,
+            "Enregistrer",
+            "green",
+          ))
+        )
+          return false;
+        addEvent("production", {
+          moules: Math.round(P(f.moules.value)),
+          briquesParMoule: P(f.bpm.value),
+          briques,
+          paquets,
+          note: f.note.value.trim(),
+        });
+        closePanel();
+        toast("Production ajoutée ✔ (+" + int(briques) + " briques)");
+        return false;
+      }
+
+      /* ---------- Briques cassées (pertes) ---------- */
+      function openCasse() {
+        openPanel(
+          "💥 Briques cassées (pertes)",
+          `
+  <form id="fC" onsubmit="return submitCasse(event)">
+    <label>Nombre de briques cassées *<input name="qte" type="number" min="1" inputmode="numeric" required autofocus></label>
+    <label>Cause</label>
+    <div class="choices c4">${["Manutention", "Séchage", "Transport / livraison", "Autre"].map((m, i) => `<label><input type="radio" name="motif" value="${m}" ${i === 0 ? "checked" : ""}><span>${m}</span></label>`).join("")}</div>
+    <label>Détail (facultatif)<input name="note"></label>
+    <button class="btn big orange">Enregistrer la perte</button>
+  </form>`,
+        );
+      }
+      async function submitCasse(ev) {
+        ev.preventDefault();
+        const f = $("#fC"),
+          qte = Math.round(P(f.qte.value)),
+          motif = f.querySelector("input[name=motif]:checked").value;
+        if (qte <= 0) return false;
+        if (
+          !(await confirmBox(
+            `<h3>Confirmer la perte</h3><div class="r tot"><span>Briques cassées</span><b>− ${int(qte)}</b></div><div class="r"><span>Cause</span><b>${esc(motif)}</b></div>`,
+            "Enregistrer",
+            "red",
+          ))
+        )
+          return false;
+        addEvent("casse", { qte, motif, note: f.note.value.trim() });
+        closePanel();
+        toast("Perte enregistrée");
+        return false;
+      }
+
+      /* ---------- Achats (CIMAF, sable, gravier…) ---------- */
+      function openAchat() {
+        const fs = Object.keys(S().fourn);
+        openPanel(
+          "🛒 Ajouter un achat",
+          `
+  <p class="hint">C'est le patron qui paie. Notez ici chaque achat avec sa facture.</p>
+  <form id="fA" onsubmit="return submitAchat(event)">
+    <label>Qu'est-ce qu'on a acheté ?</label>
+    <div class="choices c4">${Object.entries(CATS)
+      .map(
+        ([k, c], i) =>
+          `<label><input type="radio" name="cat" value="${k}" ${i === 0 ? "checked" : ""} onchange="achatCat()"><span>${c.nom}</span></label>`,
+      )
+      .join("")}</div>
+    <div id="aAutre" class="hidden"><label>Quoi ?<input name="libelle" placeholder="Ex : eau, huile de moule…"></label></div>
+    <label><span id="aQteL">Nombre de paquets</span> *<input name="qte" type="number" min="0.5" step="0.5" inputmode="decimal" required></label>
+    <label>Montant de la facture (F) *<input name="montant" type="number" min="0" inputmode="numeric" required oninput="achatCalc()"></label>
+    <label>Fournisseur<input name="fournisseur" list="dlF"></label><datalist id="dlF">${fs.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+    <label>N° de facture<input name="facture"></label>
+    <label>Paiement</label>
+    <div class="choices" style="grid-template-columns:1fr 1fr"><label><input type="radio" name="statut" value="paye" checked onchange="achatCalc()"><span>✔ Payé</span></label><label><input type="radio" name="statut" value="credit" onchange="achatCalc()"><span>📒 À crédit</span></label></div>
+    <div id="aCred" class="hidden"><label>Montant déjà payé au fournisseur (F)<input name="paye" type="number" min="0" value="0" inputmode="numeric" oninput="achatCalc()"></label>
+    <div class="totbox red">On doit au fournisseur <b id="aDu">0 F</b></div></div>
+    <button class="btn big orange">Enregistrer l'achat</button>
+  </form>`,
+        );
+      }
+      function achatCat() {
+        const k = $("#fA").querySelector("input[name=cat]:checked").value;
+        $("#aQteL").textContent = CATS[k].label;
+        $("#aAutre").classList.toggle("hidden", k !== "autre");
+      }
+      function achatCalc() {
+        const f = $("#fA"),
+          cr = f.querySelector("input[name=statut]:checked").value === "credit";
+        $("#aCred").classList.toggle("hidden", !cr);
+        $("#aDu").textContent = fcfa(
+          Math.max(0, P(f.montant.value) - P(f.paye.value)),
+        );
+      }
+      async function submitAchat(ev) {
+        ev.preventDefault();
+        const f = $("#fA");
+        const cat = f.querySelector("input[name=cat]:checked").value,
+          credit =
+            f.querySelector("input[name=statut]:checked").value === "credit";
+        const qte = P(f.qte.value),
+          montant = Math.round(P(f.montant.value)),
+          fournisseur = f.fournisseur.value.trim();
+        const paye = credit
+          ? Math.min(montant, Math.round(P(f.paye.value)))
+          : montant;
+        if (qte <= 0) return (toast("Quantité ?", true), false);
+        if (credit && !fournisseur)
+          return (
+            toast("Pour un crédit, écrivez le nom du fournisseur", true),
+            false
+          );
+        const lib =
+          cat === "autre" ? f.libelle.value.trim() || "Autre" : CATS[cat].nom;
+        if (
+          !(await confirmBox(
+            `<h3>Confirmer l'achat</h3><div class="r"><span>Article</span><b>${esc(lib)}</b></div><div class="r"><span>Quantité</span><b>${num(qte)} ${CATS[cat].unite}</b></div>
+    <div class="r tot"><span>Montant</span><b>${fcfa(montant)}</b></div><div class="r"><span>Fournisseur</span><b>${esc(fournisseur || "—")}</b></div><div class="r"><span>Facture</span><b>${esc(f.facture.value || "—")}</b></div>
+    <div class="status ${montant - paye > 0 ? "ko" : "ok"}">${montant - paye > 0 ? "CRÉDIT FOURNISSEUR · " + fcfa(montant - paye) : "PAYÉ"}</div>`,
+            "Enregistrer",
+            "green",
+          ))
+        )
+          return false;
+        addEvent("achat", {
+          categorie: cat,
+          libelle: lib,
+          qte,
+          unite: CATS[cat].unite,
+          montant,
+          paye,
+          statut: montant - paye > 0 ? "credit" : "paye",
+          fournisseur,
+          facture: f.facture.value.trim(),
+        });
+        closePanel();
+        toast("Achat enregistré ✔");
+        return false;
+      }
+
+      /* ---------- Fournisseurs ---------- */
+      function openFournisseurs() {
+        const fs = Object.values(S().fourn).sort(
+          (a, b) => b.achats - b.paye - (a.achats - a.paye),
+        );
+        const tot = fs.reduce((a, f) => a + Math.max(0, f.achats - f.paye), 0);
+        openPanel(
+          "🏭 Fournisseurs",
+          `
+    <div class="totbox ${tot > 0 ? "red" : "green"}">Total dû aux fournisseurs <b>${fcfa(tot)}</b></div>
+    ${
+      fs
+        .map((f, i) => {
+          const du = Math.max(0, f.achats - f.paye);
+          return `<div class="client ${du > 0 ? "debt" : ""}" style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div class="nm">${esc(f.nom)}</div>${du > 0 ? `<span class="badge ko">ON DOIT ${fcfa(du)}</span>` : '<span class="badge ok">RIEN À PAYER</span>'}</div>
+      <div class="hint">Achats : ${fcfa(f.achats)} · Payé : ${fcfa(f.paye)}</div>
+      ${f.ops
+        .slice()
+        .reverse()
+        .slice(0, 15)
+        .map(
+          (o) =>
+            `<div class="vline"><span>${new Date(o.ts).toLocaleDateString("fr-FR")} · ${o.kind === "achat" ? `${esc(o.libelle)} ${num(o.qte)} ${o.unite} — ${fcfa(o.montant)}${o.facture ? " · Fact. " + esc(o.facture) : ""}` : "Paiement"}</span><b>${o.kind === "achat" ? (o.montant - o.paye > 0 ? '<span class="badge ko">crédit ' + fcfa(o.montant - o.paye) + "</span>" : '<span class="badge ok">payé</span>') : '<span class="okt">− ' + fcfa(o.montant) + "</span>"}</b></div>`,
+        )
+        .join("")}
+      ${du > 0 ? `<button class="btn small orange" style="margin-top:8px" onclick="payerFourn(${i})">Noter un paiement du patron</button>` : ""}
+    </div>`;
+        })
+        .join("") ||
+      '<div class="empty">Aucun fournisseur pour le moment. Ils apparaissent quand vous ajoutez un achat.</div>'
+    }`,
+        );
+        openFournisseurs._list = fs;
+      }
+      function payerFourn(i) {
+        const f = openFournisseurs._list[i],
+          du = f.achats - f.paye;
+        showModal(`<h3>Paiement à ${esc(f.nom)}</h3><div class="totbox red">On lui doit <b>${fcfa(du)}</b></div>
+    <label>Montant payé par le patron (F)<input id="pf" type="number" min="1" max="${du}" inputmode="numeric"></label><p id="pfErr" class="err"></p>
+    <div class="row"><button class="btn light" onclick="hideModal()">Annuler</button><button class="btn green" id="pfOk">Valider</button></div>`);
+        $("#pfOk").onclick = () => {
+          const m = Math.round(P($("#pf").value));
+          if (m <= 0 || m > du) {
+            $("#pfErr").textContent = "Montant entre 1 et " + fcfa(du);
+            return;
+          }
+          addEvent("paiementFournisseur", { fournisseur: f.nom, montant: m });
+          hideModal();
+          toast("Paiement noté ✔");
+          openFournisseurs();
+        };
+      }
+
+      /* ---------- Dépenses ---------- */
+      function openDepense() {
+        const r = dayStats(today());
+        openPanel(
+          "🧾 Dépense du jour",
+          `
+  <form id="fD" onsubmit="return submitDepense(event)">
+    <label>Pour quoi ? *<input name="libelle" required placeholder="Ex : transport, repas ouvriers, carburant…" autofocus></label>
+    <label>Montant (F) *<input name="montant" type="number" min="1" inputmode="numeric" required></label>
+    <label>Qui a payé ?</label>
+    <div class="choices" style="grid-template-columns:1fr 1fr"><label><input type="radio" name="source" value="caisse" checked><span>💰 Argent de la caisse</span></label><label><input type="radio" name="source" value="patron"><span>👔 Le patron</span></label></div>
+    <button class="btn big orange">Enregistrer la dépense</button>
+  </form>
+  <h2 class="t">Dépenses d'aujourd'hui : ${fcfa(r.depTotal)}</h2>
+  <div class="list">${r.depenses.map((d) => `<div class="item"><div>${esc(d.libelle)}<div class="m">${fmtTime(d.ts)} · ${d.source === "caisse" ? "Caisse" : "Patron"}</div></div><b>${fcfa(d.montant)}</b></div>`).join("") || '<div class="empty">Aucune dépense.</div>'}</div>`,
+        );
+      }
+      async function submitDepense(ev) {
+        ev.preventDefault();
+        const f = $("#fD"),
+          montant = Math.round(P(f.montant.value)),
+          source = f.querySelector("input[name=source]:checked").value;
+        if (montant <= 0) return false;
+        if (
+          !(await confirmBox(
+            `<h3>Confirmer la dépense</h3><div class="r"><span>${esc(f.libelle.value)}</span><b>${fcfa(montant)}</b></div><div class="r"><span>Payé par</span><b>${source === "caisse" ? "Caisse" : "Patron"}</b></div>`,
+            "Enregistrer",
+            "green",
+          ))
+        )
+          return false;
+        addEvent("depense", {
+          libelle: f.libelle.value.trim(),
+          montant,
+          source,
+        });
+        toast("Dépense enregistrée ✔");
+        openDepense();
+        return false;
+      }
+
+      /* ---------- Comptage du stock ---------- */
+      function openComptage(obj) {
+        obj = obj || (new Date().getHours() < 13 ? "briques" : "cimaf");
+        const st = stocks(),
+          th = obj === "briques" ? st.briques : st.cimaf;
+        const r = dayStats(today()),
+          cs = r.comptages.filter((c) => c.objet === obj);
+        openPanel(
+          "🔢 Comptage du stock",
+          `
+    <div class="tabs"><button class="${obj === "briques" ? "on" : ""}" onclick="openComptage('briques')">🧱 Briques (matin)</button><button class="${obj === "cimaf" ? "on" : ""}" onclick="openComptage('cimaf')">🏗️ CIMAF (soir)</button></div>
+    <div class="box"><h3>Calcul de l'application</h3>
+    ${
+      obj === "briques"
+        ? `<div class="formula">Stock d'hier ${int(r.hier.briques)} + Production ${int(r.prod)} − Ventes ${int(r.ventesQte)} − Cassées ${int(r.casse)} = <b>${int(st.briques)} briques</b></div>`
+        : `<div class="formula">Stock d'hier ${num(r.hier.cimaf)} + Achats ${num(r.achatsCimaf)} − Utilisé ${num(r.paquets)} = <b>${num(st.cimaf)} paquets</b></div>`
+    }
+    </div>
+    <form id="fK" onsubmit="return submitComptage(event,'${obj}')">
+      <label>Ce que vous avez compté (${obj === "briques" ? "briques" : "paquets"}) *<input name="compte" type="number" min="0" step="${obj === "cimaf" ? "0.5" : "1"}" inputmode="decimal" required oninput="calcEcart(${th},'${obj}')"></label>
+      <div id="kEcart"></div>
+      <button class="btn big orange">Enregistrer le comptage</button>
+    </form>
+    ${cs.length ? `<h2 class="t">Comptages d'aujourd'hui</h2><div class="list">${cs.map((c) => `<div class="item"><div>${fmtTime(c.ts)} · compté <b>${num(c.compte)}</b><div class="m">Calculé : ${num(c.theorique)}</div></div>${c.ecart ? `<span class="badge ko">Écart ${c.ecart > 0 ? "+" : ""}${num(c.ecart)}</span>` : '<span class="badge ok">OK</span>'}</div>`).join("")}</div>` : ""}`,
+        );
+      }
+      function calcEcart(th, obj) {
+        const v = $("#fK").compte.value;
+        if (v === "") {
+          $("#kEcart").innerHTML = "";
+          return;
+        }
+        const e = Math.round((P(v) - th) * 100) / 100,
+          u = obj === "briques" ? "briques" : "paquets";
+        $("#kEcart").innerHTML =
+          e === 0
+            ? '<div class="totbox green">Tout est juste ✔ <b>0</b></div>'
+            : `<div class="totbox red">${e < 0 ? "Il MANQUE" : "Il y a EN PLUS"} <b>${num(Math.abs(e))} ${u}</b></div><p class="hint">L'écart sera visible dans le rapport du patron.</p>`;
+      }
+      function submitComptage(ev, obj) {
+        ev.preventDefault();
+        const st = stocks(),
+          th = obj === "briques" ? st.briques : st.cimaf,
+          c = P($("#fK").compte.value);
+        addEvent("comptage", {
+          objet: obj,
+          compte: c,
+          theorique: th,
+          ecart: Math.round((c - th) * 100) / 100,
+        });
+        toast("Comptage enregistré ✔");
+        openComptage(obj);
+        return false;
+      }
+
+      /* ---------- Rapport du jour ---------- */
+      function rapportData(day) {
+        const s = S(),
+          r = dayStats(day);
+        r.credits = Object.values(s.clients)
+          .filter((c) => c.reste > 0)
+          .sort((a, b) => b.reste - a.reste);
+        r.creditsTotal = r.credits.reduce((a, c) => a + c.reste, 0);
+        r.nouveauxCredits = r.ventes.reduce((a, v) => a + v.reste, 0);
+        r.fourn = Object.values(s.fourn).filter((f) => f.achats - f.paye > 0);
+        r.netEspeces = r.cash.especes - r.depCaisse;
+        r.cfg = s.cfg;
+        return r;
+      }
+      function rapportText(day) {
+        const r = rapportData(day),
+          L = [];
+        L.push(
+          "🧱 *BRIQUETERIE DE DANANÉ*",
+          "📋 *RAPPORT DU JOUR* — " + fmtDay(day),
+          "",
+        );
+        L.push(
+          "💰 *VENTES*",
+          `• Nombre de ventes : ${r.ventes.length}`,
+          `• Briques vendues : ${int(r.ventesQte)}`,
+          `• *Total vendu : ${fcfa(r.ventesTotal)}*`,
+          `• Nouveaux crédits du jour : ${fcfa(r.nouveauxCredits)}`,
+          "",
+        );
+        L.push(
+          "💵 *CAISSE (argent reçu)*",
+          `• Espèces : ${fcfa(r.cash.especes)}`,
+          `• Orange Money : ${fcfa(r.cash.om)}`,
+          `• Wave : ${fcfa(r.cash.wave)}`,
+          `• *TOTAL ENCAISSÉ : ${fcfa(r.encaisse)}*`,
+        );
+        if (r.recouvre)
+          L.push(`  (dont anciens crédits récupérés : ${fcfa(r.recouvre)})`);
+        L.push("");
+        L.push("🧾 *DÉPENSES*");
+        r.depenses.forEach((d) =>
+          L.push(
+            `• ${d.libelle} : ${fcfa(d.montant)} (${d.source === "caisse" ? "caisse" : "patron"})`,
+          ),
+        );
+        L.push(
+          `• Total dépenses : ${fcfa(r.depTotal)}`,
+          `• *Espèces qui doivent être dans la caisse : ${fcfa(r.netEspeces)}*`,
+          "",
+        );
+        if (r.achats.length) {
+          L.push("🛒 *ACHATS (patron)*");
+          r.achats.forEach((a) =>
+            L.push(
+              `• ${a.libelle} ${num(a.qte)} ${a.unite} — ${fcfa(a.montant)}${a.fournisseur ? " — " + a.fournisseur : ""}${a.facture ? " (fact. " + a.facture + ")" : ""} — ${a.montant - a.paye > 0 ? "CRÉDIT " + fcfa(a.montant - a.paye) : "payé"}`,
+            ),
+          );
+          L.push("");
+        }
+        L.push(
+          "🧱 *STOCK BRIQUES*",
+          `Hier ${int(r.hier.briques)} + Production ${int(r.prod)} − Ventes ${int(r.ventesQte)} − Cassées ${int(r.casse)}`,
+          `= *RESTE ${int(r.fin.briques)} briques*`,
+        );
+        if (r.fin.briques <= r.cfg.seuilBriques)
+          L.push("⚠️ Stock de briques bas");
+        L.push(
+          "",
+          "🏗️ *CIMAF (paquets)*",
+          `Hier ${num(r.hier.cimaf)} + Achats ${num(r.achatsCimaf)} − Utilisé ${num(r.paquets)}`,
+          `= *RESTE ${num(r.fin.cimaf)} paquets*`,
+        );
+        if (r.fin.cimaf <= r.cfg.seuilCimaf)
+          L.push("🚨 *CIMAF presque fini - Commander*");
+        if (r.voyages.sable || r.voyages.gravier)
+          L.push(
+            "",
+            `🚚 Sable : ${num(r.voyages.sable)} voyage(s) · Gravier : ${num(r.voyages.gravier)} voyage(s)`,
+          );
+        if (r.comptages.length) {
+          L.push("", "🔢 *COMPTAGES*");
+          r.comptages.forEach((c) =>
+            L.push(
+              `• ${c.objet === "briques" ? "Briques" : "CIMAF"} ${fmtTime(c.ts)} : compté ${num(c.compte)} / calculé ${num(c.theorique)}${c.ecart ? " → ÉCART " + (c.ecart > 0 ? "+" : "") + num(c.ecart) : " ✔"}`,
+            ),
+          );
+        }
+        L.push("", "👥 *CRÉDITS CLIENTS (qui doit combien)*");
+        r.credits.forEach((c) =>
+          L.push(
+            `• ${c.nom}${c.tel ? " (" + c.tel + ")" : ""} : ${fcfa(c.reste)}`,
+          ),
+        );
+        L.push(`*TOTAL À RÉCUPÉRER : ${fcfa(r.creditsTotal)}*`);
+        if (r.fourn.length) {
+          L.push("", "🏭 *ON DOIT AUX FOURNISSEURS*");
+          r.fourn.forEach((f) =>
+            L.push(`• ${f.nom} : ${fcfa(f.achats - f.paye)}`),
+          );
+        }
+        if (r.annulations.length) {
+          L.push("", "❌ *VENTES ANNULÉES*");
+          r.annulations.forEach((a) =>
+            L.push(
+              `• ${a.v ? a.v.recu + " " + a.v.client + " " + fcfa(a.v.total) : a.venteId} — ${a.motif}`,
+            ),
+          );
+        }
+        L.push(
+          "",
+          `Caissière : ${r.cfg.caissiere} — rapport du ${new Date().toLocaleString("fr-FR")}`,
+        );
+        return L.join("\n");
+      }
+      function rapportHTML(day) {
+        const r = rapportData(day);
+        const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
+        return `<div class="box"><h3>🧱 Briqueterie de Danané — ${fmtDay(day)}</h3></div>
+  <div class="box"><h3>💰 Ventes</h3><table class="rep">${row("Nombre de ventes", r.ventes.length)}${row("Briques vendues", int(r.ventesQte))}${row("<b>Total vendu</b>", fcfa(r.ventesTotal))}${row("Nouveaux crédits du jour", fcfa(r.nouveauxCredits))}</table></div>
+  <div class="box"><h3>💵 Caisse (argent reçu)</h3><table class="rep">${row("Espèces", fcfa(r.cash.especes))}${row("Orange Money", fcfa(r.cash.om))}${row("Wave", fcfa(r.cash.wave))}${row("<b>TOTAL ENCAISSÉ</b>", fcfa(r.encaisse))}${r.recouvre ? row("dont anciens crédits récupérés", fcfa(r.recouvre)) : ""}</table></div>
+  <div class="box"><h3>🧾 Dépenses</h3><table class="rep">${r.depenses.map((d) => row(esc(d.libelle) + ` <span class="hint">(${d.source === "caisse" ? "caisse" : "patron"})</span>`, fcfa(d.montant))).join("")}${row("<b>Total dépenses</b>", fcfa(r.depTotal))}${row("<b>Espèces qui doivent être dans la caisse</b>", fcfa(r.netEspeces))}</table></div>
+  ${r.achats.length ? `<div class="box"><h3>🛒 Achats (payés par le patron)</h3><table class="rep">${r.achats.map((a) => row(`${esc(a.libelle)} ${num(a.qte)} ${a.unite}${a.fournisseur ? " — " + esc(a.fournisseur) : ""}${a.facture ? " · fact. " + esc(a.facture) : ""} ${a.montant - a.paye > 0 ? '<span class="badge ko">crédit ' + fcfa(a.montant - a.paye) + "</span>" : '<span class="badge ok">payé</span>'}`, fcfa(a.montant))).join("")}</table></div>` : ""}
+  <div class="box"><h3>🧱 Stock de briques</h3><div class="formula">Hier ${int(r.hier.briques)} + Production ${int(r.prod)} − Ventes ${int(r.ventesQte)} − Cassées ${int(r.casse)} = <b>${int(r.fin.briques)}</b></div>${r.fin.briques <= r.cfg.seuilBriques ? '<p class="err">⚠️ Stock de briques bas</p>' : ""}</div>
+  <div class="box"><h3>🏗️ CIMAF (paquets)</h3><div class="formula">Hier ${num(r.hier.cimaf)} + Achats ${num(r.achatsCimaf)} − Utilisé ${num(r.paquets)} = <b>${num(r.fin.cimaf)}</b></div>${r.fin.cimaf <= r.cfg.seuilCimaf ? '<div class="alert red" style="margin-top:10px">🚨 CIMAF presque fini - Commander</div>' : ""}
+    ${r.voyages.sable || r.voyages.gravier ? `<p>🚚 Sable : <b>${num(r.voyages.sable)}</b> voyage(s) · Gravier : <b>${num(r.voyages.gravier)}</b> voyage(s)</p>` : ""}</div>
+  ${r.comptages.length ? `<div class="box"><h3>🔢 Comptages</h3><table class="rep">${r.comptages.map((c) => row(`${c.objet === "briques" ? "Briques" : "CIMAF"} ${fmtTime(c.ts)} — calculé ${num(c.theorique)}`, `compté ${num(c.compte)} ${c.ecart ? '<span class="badge ko">écart ' + (c.ecart > 0 ? "+" : "") + num(c.ecart) + "</span>" : '<span class="badge ok">OK</span>'}`)).join("")}</table></div>` : ""}
+  <div class="box"><h3>👥 Crédits clients (qui doit combien)</h3><table class="rep">${r.credits.map((c) => row(`${esc(c.nom)} <span class="hint">${esc(c.tel || "")}</span>`, `<span style="color:var(--ko)">${fcfa(c.reste)}</span>`)).join("") || row("Personne ne doit", "—")}${row("<b>TOTAL À RÉCUPÉRER</b>", fcfa(r.creditsTotal))}</table></div>
+  ${r.fourn.length ? `<div class="box"><h3>🏭 On doit aux fournisseurs</h3><table class="rep">${r.fourn.map((f) => row(esc(f.nom), fcfa(f.achats - f.paye))).join("")}</table></div>` : ""}
+  ${r.annulations.length ? `<div class="box"><h3>❌ Ventes annulées</h3><table class="rep">${r.annulations.map((a) => row(`${a.v ? esc(a.v.recu + " · " + a.v.client) : ""} — ${esc(a.motif)}`, a.v ? fcfa(a.v.total) : "")).join("")}</table></div>` : ""}
+  <div class="box"><h3>🧾 Détail des ventes</h3><table class="rep">${r.ventes.map((v) => row(`${fmtTime(v.ts)} · ${esc(v.recu)} · ${esc(v.client)} · ${int(v.qte)} × ${int(v.pu)} ${badgeVente(v)}`, fcfa(v.total))).join("") || row("Aucune vente", "")}</table></div>`;
+      }
+      function openRapport(day) {
+        day = day || today();
+        const first = S().init ? S().init.date : today();
+        openPanel(
+          "📋 Rapport du jour",
+          `
+    <div class="row" style="align-items:center"><button class="btn light small" style="flex:none" onclick="openRapport('${shiftDay(day, -1)}')">◀</button>
+    <input type="date" value="${day}" min="${first}" max="${today()}" onchange="openRapport(this.value)" style="margin:0">
+    <button class="btn light small" style="flex:none" onclick="openRapport('${shiftDay(day, 1) > today() ? today() : shiftDay(day, 1)}')">▶</button></div>
+    <div class="row" style="margin:12px 0">
+      <a class="btn green" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="${waLink("", rapportText(day))}">📲 Envoyer sur WhatsApp</a>
+      <button class="btn light" onclick="download('rapport-briqueterie-${day}.pdf', rapportText('${day}').replace(/\\*/g,''), 'application/pdf')">⬇️ Télécharger</button>
+      <button class="btn light" onclick="printHTML(rapportHTML('${day}'))">🖨️ Imprimer / PDF</button>
+    </div>
+    <p class="hint">Ce rapport se fabrique tout seul à partir des opérations de la journée.</p>
+    ${rapportHTML(day)}`,
+        );
+      }
+
+      /* ---------- Historique & annulation ---------- */
+      function describe(e) {
+        const d = e.data,
+          s = S();
+        switch (e.type) {
+          case "init":
+            return [
+              "⚙️",
+              "Installation",
+              `Stock départ : ${int(d.stockBriques)} briques, ${num(d.stockCimaf)} paquets CIMAF`,
+            ];
+          case "config":
+            return [
+              "⚙️",
+              "Réglages modifiés par le patron",
+              Object.keys(d)
+                .filter((k) => k !== "passHash")
+                .map((k) => k + " = " + d[k])
+                .join(", ") + (d.passHash ? " (mot de passe changé)" : ""),
+            ];
+          case "vente": {
+            const v = s.ventes[d.id];
+            return [
+              "🧾",
+              `Vente ${d.recu} — ${d.client}`,
+              `${int(d.qte)} briques × ${fcfa(d.pu)}${d.remise ? " − " + fcfa(d.remise) : ""} = ${fcfa(d.total)} · payé ${fcfa(d.paye)}${d.mode ? " (" + MODES[d.mode] + ")" : ""}`,
+              v,
+            ];
+          }
+          case "paiement": {
+            const v = s.ventes[d.venteId];
+            return [
+              "💵",
+              `Paiement crédit ${d.recu} — ${v ? v.client : ""}`,
+              `${fcfa(d.montant)} (${MODES[d.mode]}) pour ${v ? v.recu : ""}`,
+            ];
+          }
+          case "annulation": {
+            const v = s.ventes[d.venteId];
+            return [
+              "❌",
+              `Annulation de ${v ? v.recu + " — " + v.client : ""}`,
+              "Motif : " + d.motif,
+            ];
+          }
+          case "production":
+            return [
+              "➕",
+              `Production : +${int(d.briques)} briques`,
+              `${d.moules ? int(d.moules) + " moules · " : ""}CIMAF utilisé : ${num(d.paquets)} paquets${d.note ? " · " + d.note : ""}`,
+            ];
+          case "casse":
+            return [
+              "💥",
+              `Briques cassées : −${int(d.qte)}`,
+              d.motif + (d.note ? " · " + d.note : ""),
+            ];
+          case "achat":
+            return [
+              "🛒",
+              `Achat ${d.libelle} : ${num(d.qte)} ${d.unite}`,
+              `${fcfa(d.montant)}${d.fournisseur ? " · " + d.fournisseur : ""}${d.facture ? " · fact. " + d.facture : ""} · ${d.statut === "credit" ? "CRÉDIT " + fcfa(d.montant - d.paye) : "payé"}`,
+            ];
+          case "paiementFournisseur":
+            return [
+              "🏭",
+              `Paiement fournisseur ${d.fournisseur}`,
+              fcfa(d.montant),
+            ];
+          case "depense":
+            return [
+              "🧾",
+              `Dépense : ${d.libelle}`,
+              `${fcfa(d.montant)} · ${d.source === "caisse" ? "caisse" : "patron"}`,
+            ];
+          case "comptage":
+            return [
+              "🔢",
+              `Comptage ${d.objet === "briques" ? "briques" : "CIMAF"} : ${num(d.compte)}`,
+              `Calculé ${num(d.theorique)}${d.ecart ? " · ÉCART " + (d.ecart > 0 ? "+" : "") + num(d.ecart) : " · OK"}`,
+            ];
+          default:
+            return ["•", e.type, ""];
+        }
+      }
+      function openHistorique(day) {
+        day = day || today();
+        const evs = DB.journal
+          .filter((e) => e.date === day)
+          .slice()
+          .reverse();
+        openPanel(
+          "📜 Historique",
+          `
+    <input type="date" value="${day}" max="${today()}" onchange="openHistorique(this.value)">
+    <div class="${CHAIN_BAD ? "alert red" : "alert info"}" style="margin-top:10px;font-size:15px">${CHAIN_BAD ? "⛔ Données modifiées hors de l'application à partir de l'opération n°" + CHAIN_BAD : "🔒 Historique scellé et intact : " + DB.journal.length + " opérations. Rien ne peut être modifié ni supprimé."}</div>
+    <div class="list">${
+      evs
+        .map((e) => {
+          const [ic, t, sub, v] = describe(e);
+          return `<div class="item ${v && v.annulee ? "strike" : ""}"><div><b class="main-t">${ic} ${esc(t)}</b><div class="m">${fmtTime(e.ts)} · n°${e.seq} · ${esc(sub)}</div>${v ? '<div style="margin-top:4px">' + badgeVente(v) + "</div>" : ""}</div>
+        <div class="right" style="flex:none">${v ? `<button class="btn small light" onclick="showReceipt('${v.id}')">Reçu</button>${!v.annulee ? `<br><button class="btn small red" style="margin-top:6px" onclick="annulerVente('${v.id}')">Annuler 🔒</button>` : ""}` : '<span class="lock">🔒</span>'}</div></div>`;
+        })
+        .join("") || '<div class="empty">Aucune opération ce jour-là.</div>'
+    }</div>`,
+        );
+      }
+      async function annulerVente(id) {
+        const v = S().ventes[id];
+        if (
+          !(await askPass(
+            `Annuler la vente ${v.recu} de ${v.client} (${fcfa(v.total)}) ?`,
+          ))
+        )
+          return;
+        showModal(`<h3>Motif de l'annulation</h3><input id="mot" placeholder="Ex : erreur de saisie, client a renoncé…"><p class="hint">La vente restera visible dans l'historique, marquée ANNULÉE. Les briques reviennent dans le stock.</p>
+    <div class="row"><button class="btn light" onclick="hideModal()">Retour</button><button class="btn red" id="motOk">Annuler la vente</button></div>`);
+        $("#motOk").onclick = () => {
+          const m = $("#mot").value.trim();
+          if (!m) {
+            $("#mot").focus();
+            return;
+          }
+          addEvent("annulation", { venteId: id, motif: m });
+          hideModal();
+          toast("Vente annulée");
+          openHistorique(v.date);
+        };
+      }
+
+      /* ---------- Paramètres & sauvegarde ---------- */
+      async function openParams() {
+        if (!(await askPass("Les paramètres sont réservés au patron."))) return;
+        const c = S().cfg;
+        openPanel(
+          "⚙️ Paramètres (patron)",
+          `
+  <div class="box"><h3>Réglages</h3><form id="fS" onsubmit="return submitParams(event)">
+    <label>Nom de la caissière<input name="caissiere" value="${esc(c.caissiere)}"></label>
+    <label>Alerte stock de briques bas (briques)<input name="seuilBriques" type="number" min="0" value="${c.seuilBriques}"></label>
+    <label>Alerte CIMAF (paquets)<input name="seuilCimaf" type="number" min="0" value="${c.seuilCimaf}"></label>
+    <label>Briques par paquet de CIMAF<input name="briquesParPaquet" type="number" min="1" value="${c.briquesParPaquet}"></label>
+    <label>Briques par moule<input name="briquesParMoule" type="number" min="1" value="${c.briquesParMoule}"></label>
+    <label>Nouveau mot de passe (laisser vide pour garder)<input name="pw" type="password" minlength="4" autocomplete="new-password"></label>
+    <button class="btn big orange">Enregistrer les réglages</button></form></div>
+  <div class="box"><h3>💾 Sauvegarde</h3>
+    <p class="hint">Les données sont gardées dans ce téléphone / cet ordinateur. Faites une sauvegarde chaque semaine (fichier à garder sur WhatsApp, e-mail ou clé USB).</p>
+    <div class="row"><button class="btn green" onclick="exportData()">⬇️ Sauvegarder</button><button class="btn light" onclick="$('#imp').click()">⬆️ Restaurer</button></div>
+    <input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(this)">
+    <p class="hint">Dernière sauvegarde : ${DB.lastBackup ? fmtDT(DB.lastBackup) : "jamais"}</p></div>
+  <div class="box"><h3>🔒 Contrôle</h3><p>${CHAIN_BAD ? '<span class="err">⛔ Données modifiées hors de l\'application (opération n°' + CHAIN_BAD + ").</span>" : '<span class="okt">✔ Historique intact (' + DB.journal.length + " opérations scellées).</span>"}</p></div>
+  <div class="box"><h3>⚠️ Tout effacer</h3><p class="hint">Efface toutes les données de cet appareil. Faites d'abord une sauvegarde.</p><button class="btn red" onclick="resetAll()">Tout effacer</button></div>`,
+        );
+      }
+      function submitParams(ev) {
+        ev.preventDefault();
+        const f = $("#fS"),
+          c = S().cfg,
+          ch = {};
+        const nv = {
+          caissiere: f.caissiere.value.trim() || c.caissiere,
+          seuilBriques: Math.round(P(f.seuilBriques.value)),
+          seuilCimaf: P(f.seuilCimaf.value),
+          briquesParPaquet: P(f.briquesParPaquet.value) || c.briquesParPaquet,
+          briquesParMoule: P(f.briquesParMoule.value) || c.briquesParMoule,
+        };
+        for (const k in nv) if (nv[k] !== c[k]) ch[k] = nv[k];
+        if (f.pw.value) ch.passHash = passHash(f.pw.value);
+        if (!Object.keys(ch).length) return (toast("Rien n'a changé"), false);
+        addEvent("config", ch);
+        toast("Réglages enregistrés ✔");
+        closePanel();
+        return false;
+      }
+      function exportData() {
+        DB.lastBackup = new Date().toISOString();
+        save();
+        download(
+          `sauvegarde-briqueterie-${today()}.json`,
+          JSON.stringify(DB),
+          "application/json",
+        );
+        toast("Sauvegarde téléchargée ✔");
+      }
+      function importData(inp) {
+        const file = inp.files[0];
+        if (!file) return;
+        const rd = new FileReader();
+        rd.onload = async () => {
+          let d;
+          try {
+            d = JSON.parse(rd.result);
+          } catch (e) {
+            return toast("Fichier illisible", true);
+          }
+          if (!d || !Array.isArray(d.journal))
+            return toast("Ce n'est pas une sauvegarde valide", true);
+          const bad = verifyChain(d.journal);
+          if (
+            !(await confirmBox(
+              `<h3>Restaurer cette sauvegarde ?</h3><p>${d.journal.length} opérations. ${bad ? '<span class="err">⛔ Ce fichier a été modifié (opération n°' + bad + ").</span>" : '<span class="okt">✔ Fichier intact.</span>'}</p><p class="err">Les données actuelles de cet appareil seront remplacées.</p>`,
+              "Restaurer",
+              "red",
+            ))
+          )
+            return;
+          DB = d;
+          save();
+          _S = null;
+          CHAIN_BAD = bad;
+          toast("Sauvegarde restaurée ✔");
+          closePanel();
+        };
+        rd.readAsText(file);
+        inp.value = "";
+      }
+      async function resetAll() {
+        if (!(await askPass("Confirmer l'effacement total."))) return;
+        if (
+          !(await confirmBox(
+            '<h3>Tout effacer ?</h3><p class="err">Toutes les données de cet appareil seront perdues.</p>',
+            "Oui, tout effacer",
+            "red",
+          ))
+        )
+          return;
+        try {
+          localStorage.removeItem(KEY);
+        } catch (e) {}
+        DB = { journal: [] };
+        load();
+        _S = null;
+        closePanel();
+        toast("Données effacées");
+      }
+
+      /* ---------- Aide ---------- */
+      function openAide() {
+        openPanel(
+          "❓ Aide",
+          `
+  <div class="box"><h3>Une vente</h3><p>Appuyez sur <b>Nouvelle Vente</b>, remplissez les 3 étapes, puis <b>Vérifier et valider</b>. Le reçu s'affiche : envoyez-le au client par WhatsApp ou imprimez-le.</p></div>
+  <div class="box"><h3>Un client dit « j'ai déjà payé »</h3><p>Appuyez sur <b>Chercher un client</b>, tapez son nom ou son numéro. Vous voyez tout de suite <span class="badge ok">PAYÉ</span> ou <span class="badge ko">CRÉDIT</span> et chaque paiement avec sa date.</p></div>
+  <div class="box"><h3>Un client vient payer son reste</h3><p><b>Encaisser un crédit</b> → trouvez le client → <b>Encaisser</b>.</p></div>
+  <div class="box"><h3>Le stock</h3><p>Le matin : <b>Comptage du stock</b> → Briques. Pendant la journée : <b>Ajouter Production</b> (nombre de moules) et <b>Briques Cassées</b>. Le soir : <b>Comptage</b> → CIMAF.</p>
+  <div class="formula">Stock restant = Stock d'hier + Production du jour − Ventes du jour − Briques cassées</div><br>
+  <div class="formula">Stock CIMAF = Stock d'hier + Achats − Utilisé pour la production</div></div>
+  <div class="box"><h3>Erreur dans une vente ?</h3><p>Une vente validée ne se modifie pas. Le patron peut l'<b>annuler</b> avec son mot de passe (Historique → Annuler), puis on refait la bonne vente.</p></div>
+  <div class="box"><h3>Le soir</h3><p><b>Rapport du Jour</b> → <b>Envoyer sur WhatsApp</b> au patron.</p></div>`,
+        );
+      }
+
+      /* Les boutons de formulaire marchent même si le navigateur bloque l'envoi (aperçu isolé) */
+      function fireSubmit(f) {
+        const e = new Event("submit", { cancelable: true, bubbles: true });
+        f.dispatchEvent(e);
+      }
+      document.addEventListener(
+        "click",
+        (ev) => {
+          const b = ev.target.closest && ev.target.closest("button");
+          if (!b || !b.form || (b.type && b.type !== "submit")) return;
+          ev.preventDefault();
+          fireSubmit(b.form);
+        },
+        true,
+      );
+      document.addEventListener(
+        "keydown",
+        (ev) => {
+          if (
+            ev.key !== "Enter" ||
+            !ev.target.form ||
+            ev.target.tagName === "TEXTAREA" ||
+            ev.target.type === "submit"
+          )
+            return;
+          ev.preventDefault();
+          fireSubmit(ev.target.form);
+        },
+        true,
+      );
+
+      /* ---------- Validation visible (au lieu de la petite bulle du navigateur) ---------- */
+      function fieldName(el) {
+        const l = el.closest("label");
+        let t = l ? l.childNodes[0] && l.childNodes[0].textContent.trim() : "";
+        return (t || el.name || "ce champ")
+          .replace(/\s*\(.*?\)/g, "")
+          .replace(/\s*\*\s*/g, "")
+          .trim();
+      }
+      new MutationObserver(() =>
+        document
+          .querySelectorAll("form:not([novalidate])")
+          .forEach((f) => f.setAttribute("novalidate", "")),
+      ).observe(document.body, { childList: true, subtree: true });
+      document.addEventListener(
+        "submit",
+        (ev) => {
+          const f = ev.target;
+          if (!f.checkValidity || f.checkValidity()) return;
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          const bad = [...f.elements].filter(
+            (e) => e.name && e.willValidate && !e.validity.valid,
+          );
+          f.querySelectorAll(".bad").forEach((e) => e.classList.remove("bad"));
+          bad.forEach((e) => e.classList.add("bad"));
+          const el = bad[0];
+          let msg;
+          if (el.validity.valueMissing)
+            msg = "Il faut remplir : " + fieldName(el);
+          else if (el.validity.tooShort)
+            msg = fieldName(el) + " : au moins " + el.minLength + " caractères";
+          else if (el.validity.rangeUnderflow)
+            msg = fieldName(el) + " : le nombre est trop petit";
+          else if (el.validity.stepMismatch || el.validity.badInput)
+            msg = fieldName(el) + " : nombre incorrect";
+          else msg = "Vérifiez : " + fieldName(el);
+          const err = f.querySelector(".err");
+          if (err) err.textContent = "⚠️ " + msg;
+          toast(msg, true);
+          el.scrollIntoView({ block: "center", behavior: "smooth" });
+          el.focus();
+        },
+        true,
+      );
+      document.addEventListener(
+        "input",
+        (ev) => ev.target.classList && ev.target.classList.remove("bad"),
+      );
+
+      /* ---------- Démarrage ---------- */
+      load();
+      tick();
+      setInterval(tick, 20000);
+      setInterval(() => {
+        if (!panelOpen && $("#modal").classList.contains("hidden"))
+          renderHome();
+      }, 60000);
+      renderHome();
+      window.addEventListener("storage", (e) => {
+        if (e.key === KEY) {
+          load();
+          _S = null;
+          renderHome();
+        }
+      });
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+    </script>
+  </body>
+</html>
